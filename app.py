@@ -67,7 +67,7 @@ if role=="caretaker":
             c.execute("UPDATE users SET paired_with=? WHERE id=?", (uid, e[0])); c.commit(); st.success(f"Connected to {e[1]}"); st.rerun()
         else: st.error("Invalid code")
         c.close()
-   con=conn(); cur=con.cursor(); cur.execute("SELECT * FROM users WHERE paired_with=?", (uid,)); elders=cur.fetchall(); con.close()
+con=conn(); cur=con.cursor(); cur.execute("SELECT * FROM users WHERE paired_with=?", (uid,)); elders=cur.fetchall(); con.close()
 else:
     st.sidebar.info(f"Your Pairing Code: **{mycode}** - Share with caretaker")
     elders=[u]
