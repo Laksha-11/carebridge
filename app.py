@@ -89,39 +89,111 @@ if role=="elderly":
             if m[5]=="Pending" and col2.button("✅ Taken", key=f"med{m[0]}"):
                 c=conn(); c.execute("UPDATE medicines SET status='Taken' WHERE id=?", (m[0],)); c.commit(); c.close(); st.rerun()
         if not meds: st.info("No medicines today. Ask caretaker to add.")
-    # 2 GAMES - 12 GAMES
-    with tabs[1]:
-        st.header("🎮 Brain Training - 12 Games")
-        speak("Let's play games to keep your brain sharp.")
-        game=st.selectbox("Choose Game", ["Memory Match","Word Scramble","Sudoku","Picture Puzzle","Sequence Memory","Spot the Difference","Quiz","Missing Number","Number Matching","Word Matching","Pattern Recognition","Mathematics"])
-        score=0
-        if game=="Memory Match":
-            st.write("Find pairs: 🍎 🍌 🍎 🍌 - Click to play in your mind, then enter score")
-            if st.button("I Completed Memory Match"): score=100
-        elif game=="Word Scramble":
-            w=random.choice(["APPLE","HAPPY","FAMILY","HEALTH"]); scr=''.join(random.sample(w,len(w))); st.write(f"Unscramble: **{scr}**"); ans=st.text_input("Your answer")
-            if st.button("Check"): score=100 if ans.upper()==w else 0; st.write("Correct!" if score else f"Answer was {w}")
-        elif game=="Sudoku":
-            st.write("Fill 4x4 Sudoku: 1 2 | 3 4 - Simple pattern. Enter 1-4")
-            if st.button("I Completed Sudoku"): score=90
-        elif game=="Picture Puzzle": st.write("🧩 Picture: 🐶 🐱 🐶 - Which is different?"); 
-        elif game=="Sequence Memory": st.write("Remember: 2 - 5 - 8 - 11. Next number?"); 
-        elif game=="Spot the Difference": st.write("🍎🍎🍎🍏🍎 - Find the different apple!"); 
-        elif game=="Quiz":
-            q=st.radio("What is 5+5?", ["9","10","11"])
-            if st.button("Submit Quiz"): score=100 if q=="10" else 0
-        elif game=="Missing Number": st.write("2, 4, ?, 8 - Missing is 6"); 
-        elif game=="Number Matching": st.write("Match 1-One, 2-Two, 3-Three"); 
-        elif game=="Word Matching": st.write("Match Apple-Fruit, Car-Vehicle"); 
-        elif game=="Pattern Recognition": st.write("🔴 🔵 🔴 🔵 ? - Next is Red"); 
-        elif game=="Mathematics":
-            a,b=random.randint(1,20),random.randint(1,20); ans=st.number_input(f"{a} + {b} = ?", step=1)
-            if st.button("Check Maths"): score=100 if ans==a+b else 0
-        if game not in ["Word Scramble","Quiz","Mathematics"]:
-            if st.button(f"Complete {game} & Save Score"):
-                score=80
-        if score>0:
-            add_game(uid, game, score); st.success(f"🎉 Great job! Score {score} saved! Achievement Unlocked: Brain Star ⭐"); st.balloons()
+    # 2 GAMES - 12 GAMES - PLAYABLE + SCORE HISTORY
+with tabs[1]:
+    st.header("🧠 Brain Games - Play & Win!")
+
+    # --- SCORE TRACKING SETUP ---
+    if "games_played" not in st.session_state:
+        st.session_state.games_played = 0
+    if "total_marks" not in st.session_state:
+        st.session_state.total_marks = 0
+    if "game_history" not in st.session_state:
+        st.session_state.game_history = []
+
+    game = st.selectbox("Choose Game", ["Memory Match","Word Puzzle","Math Challenge","Sequence Memory","Color Match","Reaction Time","Odd One Out","Pattern Complete","Riddle Me","Quick Recall","Number Sort","Trivia Quiz"])
+
+    def win(msg="Amazing! You are a Brain Star ⭐"):
+        import datetime
+        now = datetime.datetime.now().strftime("%d %b %Y, %I:%M %p")
+        st.session_state.games_played += 1
+        st.session_state.total_marks += 100
+        st.session_state.game_history.append({"Game": game, "Marks": 100, "Time": now})
+        st.success(f"🎉 CORRECT! {msg}")
+        st.balloons()
+        st.write("🏆 Achievement Unlocked: Brain Star ⭐")
+
+    # 1
+    if game == "Memory Match":
+        st.write("Find the pair: 🍎 🍌 🍎 🍌 - Which fruit appears 2 times?")
+        a = st.selectbox("Your Answer", ["Select","Apple 🍎","Banana 🍌"], key="g1")
+        if st.button("Check", key="b1"):
+            win("Great Memory!") if a=="Apple 🍎" else st.error("Try again! Look carefully 👀")
+    elif game == "Word Puzzle":
+        st.write("Unscramble: **PPLEA** - Hint: Red fruit")
+        a = st.text_input("Your Answer", key="g2")
+        if st.button("Check", key="b2"):
+            win("Superb! Word Master!") if a.strip().lower()=="apple" else st.error("Oops! Try again!")
+    elif game == "Math Challenge":
+        st.write("What is **15 + 27 = ?**")
+        a = st.number_input("Your Answer", min_value=0, step=1, key="g3")
+        if st.button("Check", key="b3"):
+            win("Brilliant! Math Genius! 🧮") if a==42 else st.error("Wrong! Hint: 15+27 = 42")
+    elif game == "Sequence Memory":
+        st.write("Sequence: **2 - 5 - 8 - 11 - ?** Hint: +3 each time")
+        a = st.number_input("Next Number?", min_value=0, step=1, key="g4")
+        if st.button("Check", key="b4"):
+            win("Excellent! You cracked the pattern!") if a==14 else st.error("Try again! 11 + 3 = ?")
+    elif game == "Color Match":
+        st.write("What colour is the word **RED**?")
+        a = st.selectbox("Your Answer", ["Select","Red","Blue","Green"], key="g5")
+        if st.button("Check", key="b5"):
+            win("Sharp Eyes! 👀") if a=="Red" else st.error("Try again!")
+    elif game == "Reaction Time":
+        st.write("Quick! What is **5 x 5 = ?**")
+        a = st.number_input("Your Answer", min_value=0, step=1, key="g6")
+        if st.button("Check", key="b6"):
+            win("Wow! Super Fast! ⚡") if a==25 else st.error("Try again!")
+    elif game == "Odd One Out":
+        st.write("Which is Odd? 🍎 Apple, 🍌 Banana, 🚗 Car, 🍇 Grapes")
+        a = st.selectbox("Your Answer", ["Select","Apple","Banana","Car","Grapes"], key="g7")
+        if st.button("Check", key="b7"):
+            win("Smart! You found it!") if a=="Car" else st.error("Try again! Which is not a fruit?")
+    elif game == "Pattern Complete":
+        st.write("Pattern: **🔴 🔵 🔴 🔵 🔴 - ?**")
+        a = st.selectbox("Next?", ["Select","🔴 Red","🔵 Blue"], key="g8")
+        if st.button("Check", key="b8"):
+            win("Perfect Pattern!") if a=="🔵 Blue" else st.error("Try again!")
+    elif game == "Riddle Me":
+        st.write("Riddle: I speak without a mouth. What am I?")
+        a = st.text_input("Your Answer", key="g9")
+        if st.button("Check", key="b9"):
+            win("Genius! You solved the riddle!") if "echo" in a.strip().lower() else st.error("Try again! Hint: E-C-H-O")
+    elif game == "Quick Recall":
+        st.write("Remember: **7 - 3 - 9** - Now type it back!")
+        a = st.text_input("Type the numbers", key="g10")
+        if st.button("Check", key="b10"):
+            win("Amazing Memory! 🧠") if a.strip() in ["7 - 3 - 9","739","7,3,9"] else st.error("Try again! It was 7-3-9")
+    elif game == "Number Sort":
+        st.write("Which is the **SMALLEST** number? 45, 12, 89, 33")
+        a = st.number_input("Your Answer", min_value=0, step=1, key="g11")
+        if st.button("Check", key="b11"):
+            win("Great! Number Master!") if a==12 else st.error("Try again! Which is smallest?")
+    elif game == "Trivia Quiz":
+        st.write("Trivia: How many days are there in a week?")
+        a = st.number_input("Your Answer", min_value=0, step=1, key="g12")
+        if st.button("Check", key="b12"):
+            win("Awesome! You know everything!") if a==7 else st.error("Try again! Mon to Sun = ?")
+
+    # --- BOTTOM SCORE BOARD ---
+    st.divider()
+    st.subheader("📊 Your Game Progress")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("🎮 Games Played", st.session_state.games_played)
+    c2.metric("⭐ Total Marks", st.session_state.total_marks)
+    c3.metric("🏆 Best Score", "100" if st.session_state.games_played>0 else "0")
+
+    if len(st.session_state.game_history) > 0:
+        st.write("### 🕒 Game History - When You Played")
+        st.dataframe(st.session_state.game_history, use_container_width=True)
+    else:
+        st.info("No games played yet. Play a game above to see your score here!")
+
+    if st.button("🔄 Reset My Score"):
+        st.session_state.games_played = 0
+        st.session_state.total_marks = 0
+        st.session_state.game_history = []
+        st.rerun()
     # 3 VOICE
     with tabs[2]:
         st.header("🔊 Voice Assistant")
