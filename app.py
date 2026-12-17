@@ -23,7 +23,7 @@ h1,h2,h3{color:#6D28D9 !important}
 """, unsafe_allow_html=True)
 
 def get_con():
-    c=sqlite3.connect("carebridge.db",check_same_thread=False)
+    c=sqlite3.connect("carebridge_v2.db",check_same_thread=False)
     cur=c.cursor()
     try:
         cur.execute("SELECT username FROM users LIMIT 1")
