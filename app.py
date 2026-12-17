@@ -292,4 +292,7 @@ if st.session_state.role=="Elder":
                         if empty: st.session_state.ttt[random.choice(empty)]="O"
                         st.rerun()
             w=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
-            for a,b,c in w:
+            winner = [st.session_state.ttt[a] for a,b,c in w if st.session_state.ttt[a]!="" and st.session_state.ttt[a]==st.session_state.ttt[b]==st.session_state.ttt[c]]
+            if winner: st.success(f"{winner[0]} WINS!"); st.session_state.ttt_over=True
+            if winner and winner[0]=="X" and st.button("Save Win 100"): save_game_score("Tic-Tac-Toe",100)
+            if "" not in st.session_state.ttt and not st.session_state.ttt_over: st.info("Draw!")
