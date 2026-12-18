@@ -231,4 +231,5 @@ if role=="Elder":
         st.header("🎮 Brain Games"); voice_box("Choose a game. Play and win stars. Your score is on top.")
         cur.execute("SELECT COALESCE(SUM(marks),0), COUNT(*) FROM games WHERE elder=?",(elder,)); tot,cnt=cur.fetchone()
         c1,c2,c3=st.columns(3); c1.metric("⭐ Total Score",tot); c2.metric("🎮 Games Played",cnt); c3.metric("🏆 Stars",cnt)
-        game=st.selectbox("Choose Game",["1. Memory Match","2. Snake Game","3. Tic-Tac-Toe","4. Word Scramble","5. Sudoku","6. Sequence Memory","7. Spot The Difference","8. Quiz","9. Missing
+        GAMES_LIST = ["1. Memory Match","2. Snake Game","3. Tic-Tac-Toe","4. Word Scramble","5. Sudoku","6. Sequence Memory","7. Spot The Difference","8. Quiz","9. Missing Number","10. Number Matching","11. Word Matching","12. Mathematics"]
+        game = st.selectbox("Choose Game", GAMES_LIST)
