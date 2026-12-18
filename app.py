@@ -1,457 +1,111 @@
-# ============================================================
-# CareBridge - Elderly Companion & Wellness Check-in App
-# ============================================================
-# Project Name: CareBridge
-# Purpose: Help Elderly People Stay Healthy, Happy,
-# Connected, Play Games, Listen Music, Do Yoga,
-# Talk to AI Friend, Remember Medicines
-# ============================================================
-# Technology Used:
-# - Python
-# - Streamlit (For Website)
-# - SQLite3 (For Database)
-# - Pandas (For Tables & Charts)
-# - HTML / CSS (For Design)
-# - JavaScript Speech (For Voice)
-# - YouTube Embed (For Music Videos)
-# ============================================================
-# Team: CareBridge Team
-# Version: Final Version - v4
-# Date: 2026
-# ============================================================
-# FEATURES LIST - ALL INCLUDED:
-# ============================================================
-# 1. Login / Create Account
-# 2. Elder / Caregiver Roles
-# 3. Pairing Code To Connect Elder + Caregiver
-# 4. Medicines - Caregiver ADDS, Elder ONLY SEES
-# 5. 12 Brain Games - Elder Plays, Caregiver Only Sees
-# 6. Game Score On Top
-# 7. Health - BP, Sugar, Weight
-# 8. Mood - Happy, Okay, Sad, Angry, Tired
-# 9. Memory Lane - Photo Gallery
-# 10. SOS - Emergency Button
-# 11. Leaderboard
-# 12. AI Friend Chatbot
-# 13. Daily Wellness Score Out Of 100
-# 14. Inactivity Alert
-# 15. Large Text Mode
-# 16. Weekly Report + Download
-# 17. Music & Meditation Hub
-# 18. Songs - Kannada, Hindi, Tamil, Bhajan
-# 19. Yoga Posters - See & Follow
-# 20. Affirmations
-# 21. Voice Assistant - Every Tab
-# 22. Multi Language Voice
-# 23. Caregiver Sends Music Based On Mood
-# 24. AI Friend Plays Music Inside Chat
-# 25. YouTube Videos Inside App
-# 26. Attractive Design - Colourful
-# ============================================================
-# STEP 1: IMPORT LIBRARIES
-# ------------------------------------------------------------
+# CareBridge - FINAL - ENGLISH ONLY - CLEAN
 import streamlit as st
-import sqlite3
-import random
-import datetime
-import pandas as pd
-import io
-import re
+import sqlite3, random, datetime, pandas as pd, io, re
 import streamlit.components.v1 as components
-# ------------------------------------------------------------
-# STEP 2: PAGE SETTINGS
-# ------------------------------------------------------------
-st.set_page_config(
-    page_title="CareBridge",
-    page_icon="💖",
-    layout="wide"
-)
-# ------------------------------------------------------------
-# STEP 3: LARGE TEXT MODE
-# ------------------------------------------------------------
-if "large_mode" not in st.session_state:
-    st.session_state.large_mode = False
-large = st.sidebar.toggle(
-    "LARGE TEXT MODE",
-    value=st.session_state.large_mode
-)
-st.session_state.large_mode = large
-# ------------------------------------------------------------
-# STEP 4: FONT SIZES
-# ------------------------------------------------------------
-if large:
-    FONT = "26px"
-    TITLE = "48px"
-    BTN = "24px"
-else:
-    FONT = "18px"
-    TITLE = "36px"
-    BTN = "18px"
-# ------------------------------------------------------------
-# STEP 5: ATTRACTIVE CSS DESIGN
-# ------------------------------------------------------------
-st.markdown(f"""
+
+st.set_page_config(page_title="CareBridge", page_icon="💖", layout="wide")
+st.markdown("""
 <style>
-.stApp {{
-    background: linear-gradient(180deg,#FFF7ED 0%, #FFE4E6 45%, #DBEAFE 100%);
-    font-size:{FONT};
-}}
-h1 {{
-    font-size:{TITLE} !important;
-    color:#BE123C !important;
-    text-align:center;
-    font-weight:800;
-}}
-h2,h3 {{
-    color:#9F1239 !important;
-}}
-.stButton>button {{
-    background:linear-gradient(90deg,#F43F5E,#FB923C);
-    color:white !important;
-    border-radius:20px !important;
-    padding:14px 22px !important;
-    font-size:{BTN} !important;
-    font-weight:700 !important;
-    border:none;
-}}
-div[data-testid="stTabs"] button {{
-    font-size:{BTN} !important;
-    font-weight:700 !important;
-    background:white;
-    border-radius:15px !important;
-}}
-.welcome {{
-    background:linear-gradient(90deg,#F43F5E,#F97316,#FACC15);
-    color:white;
-    padding:22px;
-    border-radius:22px;
-    text-align:center;
-    font-size:{TITLE};
-    font-weight:800;
-}}
-.med-card {{
-    background:white;
-    padding:18px;
-    border-radius:20px;
-    margin-bottom:12px;
-    border-left:6px solid #F43F5E;
-}}
-.yoga-card {{
-    background:white;
-    padding:16px;
-    border-radius:22px;
-    text-align:center;
-    box-shadow:0 4px 20px rgba(0,0,0,0.1);
-}}
-.music-card {{
-    background:white;
-    padding:16px;
-    border-radius:20px;
-    margin-bottom:12px;
-    border-left:6px solid #7C3AED;
-}}
+.stApp {background: linear-gradient(180deg,#FFF7ED,#FFE4E6,#DBEAFE);}
+.welcome {background:linear-gradient(90deg,#F43F5E,#F97316,#FACC15);color:white;padding:20px;border-radius:20px;text-align:center;font-size:32px;font-weight:800;}
+.med-card {background:white;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #F43F5E;}
+.music-card {background:white;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #7C3AED;}
 </style>
 """, unsafe_allow_html=True)
-# ------------------------------------------------------------
-# STEP 6: DATABASE CONNECTION
-# ------------------------------------------------------------
-con = sqlite3.connect(
-    "carebridge_v4.db",
-    check_same_thread=False
-)
+
+con = sqlite3.connect("carebridge_v4.db", check_same_thread=False)
 cur = con.cursor()
-# ------------------------------------------------------------
-# STEP 7: CREATE TABLES
-# ------------------------------------------------------------
-q = "CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY,password TEXT,name TEXT,role TEXT,age INTEGER,phone TEXT,emergency TEXT,pair_code TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS medicines(elder TEXT,name TEXT,time TEXT,days TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS games(elder TEXT,game TEXT,marks INTEGER,level TEXT,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS health(elder TEXT,bp TEXT,sugar TEXT,weight TEXT,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS mood(elder TEXT,mood TEXT,note TEXT,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS memory(elder TEXT,title TEXT,note TEXT,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS sos(elder TEXT,msg TEXT,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS links(caregiver TEXT,elder TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS wellness(elder TEXT,date TEXT,medicine_done INTEGER,water INTEGER,mood_score INTEGER,activity INTEGER,score INTEGER)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS checkins(elder TEXT,last_checkin TEXT,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS photos(elder TEXT,title TEXT,desc TEXT,photo BLOB,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS chat(elder TEXT,role TEXT,msg TEXT,date TEXT)"
-cur.execute(q)
-q = "CREATE TABLE IF NOT EXISTS caregiver_content(elder TEXT,type TEXT,title TEXT,link TEXT,message TEXT,date TEXT,mood_for TEXT)"
-cur.execute(q)
+cur.execute("CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY,password TEXT,name TEXT,role TEXT,age INTEGER,phone TEXT,emergency TEXT,pair_code TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS medicines(elder TEXT,name TEXT,time TEXT,days TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS games(elder TEXT,game TEXT,marks INTEGER,level TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS health(elder TEXT,bp TEXT,sugar TEXT,weight TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS mood(elder TEXT,mood TEXT,note TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS sos(elder TEXT,msg TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS links(caregiver TEXT,elder TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS wellness(elder TEXT,date TEXT,medicine_done INTEGER,water INTEGER,mood_score INTEGER,activity INTEGER,score INTEGER)")
+cur.execute("CREATE TABLE IF NOT EXISTS checkins(elder TEXT,last_checkin TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS photos(elder TEXT,title TEXT,desc TEXT,photo BLOB,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS chat(elder TEXT,role TEXT,msg TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS caregiver_content(elder TEXT,type TEXT,title TEXT,link TEXT,message TEXT,date TEXT,mood_for TEXT)")
 con.commit()
-# ------------------------------------------------------------
-# STEP 8: DATE AND TIME
-# ------------------------------------------------------------
 today = str(datetime.date.today())
 now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-# ------------------------------------------------------------
-# STEP 9: HELPER FUNCTION - SAVE GAME
-# ------------------------------------------------------------
+
 def save_game(e, g, m):
-    q = "INSERT INTO games VALUES(?,?,?,?,?)"
-    cur.execute(q, (e, g, m, "Easy", today))
+    cur.execute("INSERT INTO games VALUES(?,?,?,?,?)", (e, g, m, "Easy", today))
     con.commit()
-# ------------------------------------------------------------
-# STEP 10: HELPER FUNCTION - CHECKIN
-# ------------------------------------------------------------
+
 def do_checkin(e):
-    q = "INSERT OR REPLACE INTO checkins VALUES(?,?,?)"
-    cur.execute(q, (e, now_str, today))
+    cur.execute("INSERT OR REPLACE INTO checkins VALUES(?,?,?)", (e, now_str, today))
     con.commit()
-# ------------------------------------------------------------
-# STEP 11: VOICE ASSISTANT - MULTI LANGUAGE
-# ------------------------------------------------------------
-LANGS = {}
-LANGS["English"] = "en-US"
-LANGS["Hindi"] = "hi-IN"
-LANGS["Kannada"] = "kn-IN"
-LANGS["Tamil"] = "ta-IN"
-LANGS["Telugu"] = "te-IN"
-LANGS["Marathi"] = "mr-IN"
-if "voice_lang" not in st.session_state:
-    st.session_state.voice_lang = "English"
-st.sidebar.markdown("### Voice Language")
-st.session_state.voice_lang = st.sidebar.selectbox(
-    "Choose Language",
-    list(LANGS.keys()),
-    index=list(LANGS.keys()).index(st.session_state.voice_lang)
-)
-VOICE_CODE = LANGS[st.session_state.voice_lang]
+
+# VOICE - ENGLISH ONLY - NO LANGUAGE SELECTOR
 if "speak_n" not in st.session_state:
     st.session_state.speak_n = 0
-if "ai_play_music" not in st.session_state:
-    st.session_state.ai_play_music = None
-# ------------------------------------------------------------
-# STEP 12: SPEAK FUNCTION
-# ------------------------------------------------------------
+if "ai_music" not in st.session_state:
+    st.session_state.ai_music = None
+
 def speak(text, label="TAP TO LISTEN"):
     st.session_state.speak_n += 1
-    uid = f"s{st.session_state.speak_n}_{random.randint(1, 999999)}"
-    TR = {}
-    TR["I am loved. I am strong. I am happy."] = {}
-    TR["I am loved. I am strong. I am happy."]["Kannada"] = "Nanu preetisalpattiddene. Nanu balavantanagiddini. Nanu khushiyagiddini."
-    TR["I am loved. I am strong. I am happy."]["Hindi"] = "Main pyaar karta hoon. Main mazboot hoon. Main khush hoon."
-    TR["I am loved. I am strong. I am happy."]["Tamil"] = "Naan nesikkappadugiren. Naan balamanaavan. Naan magizhchiyaga irukkiren."
-    TR["I am loved. I am strong. I am happy."]["Telugu"] = "Nenu preminchabadutunnanu. Nenu balavantudini. Nenu santoshamga unnanu."
-    TR["I am loved. I am strong. I am happy."]["Marathi"] = "Mala prem milte. Mi majboot aahe. Mi anandi aahe."
-    TR["Today is a beautiful day. I am blessed."] = {}
-    TR["Today is a beautiful day. I am blessed."]["Kannada"] = "Indu ondu sundara dina. Nanu ashirvadisalpattiddini."
-    TR["Today is a beautiful day. I am blessed."]["Hindi"] = "Aaj ek sundar din hai. Main dhanya hoon."
-    TR["Today is a beautiful day. I am blessed."]["Tamil"] = "Indru oru azhagana naal. Naan aasirvadikkappattullen."
-    TR["Today is a beautiful day. I am blessed."]["Telugu"] = "Ee roju oka andamaina roju. Nenu deevinchabadinnanu."
-    TR["Today is a beautiful day. I am blessed."]["Marathi"] = "Aaj ek sundar divas aahe. Mala ashirvad milala aahe."
-    TR["My family loves me. I am never alone."] = {}
-    TR["My family loves me. I am never alone."]["Kannada"] = "Nanna kutumba nanage preeti madutte. Nanu yavagalu obbane alla."
-    TR["My family loves me. I am never alone."]["Hindi"] = "Mera parivaar mujhse pyaar karta hai. Main kabhi akela nahi hoon."
-    TR["My family loves me. I am never alone."]["Tamil"] = "En kudumbam ennai nesikkirathu. Naan eppothum thaniyaga illai."
-    TR["My family loves me. I am never alone."]["Telugu"] = "Naa kutumbam nannu premistundi. Nenu eppudu okkadine kadu."
-    TR["My family loves me. I am never alone."]["Marathi"] = "Majhe kutumb mala prem karte. Mi kadhi ekta nahi."
-    speak_text = text
-    for eng, langs in TR.items():
-        if eng in text:
-            if st.session_state.voice_lang in langs:
-                speak_text = langs[st.session_state.voice_lang]
-            break
-    safe = speak_text.replace("'", "")
-    safe = safe.replace('"', "")
-    safe = safe.replace("\n", " ")
-    safe = safe[:350]
-    vc = VOICE_CODE
-    vl = st.session_state.voice_lang
+    uid = f"s{st.session_state.speak_n}_{random.randint(1, 99999)}"
+    safe = text.replace("'", "").replace('"', "").replace("\n", " ")[:300]
     html = f"""
     <div>
     <button id="{uid}" onclick="
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance('{safe}');
-      u.lang = '{vc}';
+      u.lang = 'en-US';
       u.rate = 0.85;
       u.volume = 1;
-      var vs = window.speechSynthesis.getVoices();
-      for(var i=0;i<vs.length;i++){{ if(vs[i].lang && vs[i].lang.toLowerCase().startsWith('{vc[:2].lower()}')){{ u.voice = vs[i]; break; }} }}
       window.speechSynthesis.speak(u);
-      document.getElementById('{uid}').innerText = 'Speaking in {vl}... Tap Again';
-    " style="background:linear-gradient(90deg,#7C3AED,#EC4899);color:white;border:none;padding:16px;width:100%;border-radius:20px;font-size:19px;font-weight:700;cursor:pointer;">{label} - {vl} 🔊</button>
-    <p style="text-align:center;font-size:14px;color:#555;">Tap button - Speaks in {vl}. Volume UP 🔊</p>
+      document.getElementById('{uid}').innerText='Speaking... Tap Again';
+    " style="background:linear-gradient(90deg,#7C3AED,#EC4899);color:white;border:none;padding:15px;width:100%;border-radius:18px;font-size:18px;font-weight:700;cursor:pointer;">{label} 🔊</button>
+    <p style="text-align:center;font-size:13px;color:#555;">Tap button - Speaks in English - Volume UP 🔊</p>
     </div>
     """
-    components.html(html, height=100)
+    components.html(html, height=90)
+
 def voice_box(t):
     st.info(f"🔊 {t}")
     speak(t)
-# ------------------------------------------------------------
-# STEP 13: YOUTUBE PLAYER
-# ------------------------------------------------------------
+
 def play_youtube(link, title=""):
-    m = re.search(
-        r'(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})',
-        link or ""
-    )
+    m = re.search(r'(?:v=|youtu\\.be/|shorts/|embed/)([A-Za-z0-9_-]{{11}})', link or "")
     if m:
         vid = m.group(1)
         st.markdown(f"**🎥 {title}**")
-        iframe = f"""<iframe width="100%" height="315" src="https://www.youtube-nocookie.com/embed/{vid}?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border-radius:16px;"></iframe>"""
+        iframe = f'<iframe width="100%" height="315" src="https://www.youtube-nocookie.com/embed/{vid}?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
         components.html(iframe, height=320)
-        url = f"https://www.youtube.com/watch?v={vid}"
-        btn = f"▶️ If Not Playing, TAP HERE - {title}"
-        st.link_button(btn, url, use_container_width=True)
+        st.link_button(f"▶️ If Not Playing, TAP HERE - {title}", f"https://www.youtube.com/watch?v={vid}", use_container_width=True)
     elif link:
-        st.link_button(
-            "▶️ Open Video In YouTube",
-            link,
-            use_container_width=True
-        )
-# ------------------------------------------------------------
-# STEP 14: MUSIC DATA - SONGS + MUSIC
-# ------------------------------------------------------------
-MUSIC = {}
-MUSIC["Happy - SONGS"] = []
-MUSIC["Happy - SONGS"].append(
-    ("Kannada Happy Song", "https://www.youtube.com/watch?v=1ZYbU82GVz4")
-)
-MUSIC["Happy - SONGS"].append(
-    ("Hindi Old Song - Kishore Kumar", "https://www.youtube.com/watch?v=2OEL4P1Rz04")
-)
-MUSIC["Happy - SONGS"].append(
-    ("Tamil Happy Song - Ilayaraja", "https://www.youtube.com/watch?v=inpok4MKVLM")
-)
-MUSIC["Sad / Lonely - CALM SONGS"] = []
-MUSIC["Sad / Lonely - CALM SONGS"].append(
-    ("Kannada Calm Song - Mungaru Male", "https://www.youtube.com/watch?v=1ZYbU82GVz4")
-)
-MUSIC["Sad / Lonely - CALM SONGS"].append(
-    ("Hindi Sad Song - Lata Mangeshkar", "https://www.youtube.com/watch?v=2OEL4P1Rz04")
-)
-MUSIC["Sad / Lonely - CALM SONGS"].append(
-    ("Calm Piano - Relax", "https://www.youtube.com/watch?v=2OEL4P1Rz04")
-)
-MUSIC["Tired / Sleep - SLEEP SONGS"] = []
-MUSIC["Tired / Sleep - SLEEP SONGS"].append(
-    ("Kannada Lullaby - Jo Jo Laali", "https://www.youtube.com/watch?v=77ZozI0rw7w")
-)
-MUSIC["Tired / Sleep - SLEEP SONGS"].append(
-    ("Deep Sleep Music", "https://www.youtube.com/watch?v=77ZozI0rw7w")
-)
-MUSIC["Meditation - Om & Peace"] = []
-MUSIC["Meditation - Om & Peace"].append(
-    ("Morning Meditation Music", "https://www.youtube.com/watch?v=inpok4MKVLM")
-)
-MUSIC["Meditation - Om & Peace"].append(
-    ("Om Meditation - Calm", "https://www.youtube.com/watch?v=1ZYbU82GVz4")
-)
-MUSIC["Kannada Devotional - Bhajan"] = []
-MUSIC["Kannada Devotional - Bhajan"].append(
-    ("Kannada Bhajan - Morning Prayer", "https://www.youtube.com/watch?v=inpok4MKVLM")
-)
-MUSIC["Kannada Devotional - Bhajan"].append(
-    ("Suprabhata - Devotional", "https://www.youtube.com/watch?v=1ZYbU82GVz4")
-)
-# ------------------------------------------------------------
-# STEP 15: YOGA DATA
-# ------------------------------------------------------------
-YOGA = []
-YOGA.append(
-    ("Chair Yoga - Sit & Stretch",
-     "Sit on chair. Raise hands up. Breathe in. Breathe out. Do 5 times.",
-     "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600")
-)
-YOGA.append(
-    ("Namaste - Prayer Pose",
-     "Join hands. Close eyes. Breathe slowly. Feel peace. 1 minute.",
-     "https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600")
-)
-YOGA.append(
-    ("Tree Pose - Stand Strong",
-     "Stand near chair. One foot on other leg. Hands up. Hold 10 sec.",
-     "https://images.unsplash.com/photo-1573599852326-2d4da0bbe613?w=600")
-)
-YOGA.append(
-    ("Deep Breathing - Relax",
-     "Sit. Breathe IN 4 counts. Hold. Breathe OUT 4 counts. 5 times.",
-     "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600")
-)
-YOGA.append(
-    ("Lion Pose - Face Yoga",
-     "Open mouth wide. Tongue out. Say Haaaa! Laugh!",
-     "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=600")
-)
-YOGA.append(
-    ("Walking Yoga - Slow Walk",
-     "Walk slowly in garden. Look at trees. Breathe fresh air. Smile!",
-     "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600")
-)
-# ------------------------------------------------------------
-# STEP 16: AFFIRMATIONS
-# ------------------------------------------------------------
-AFFIRMATIONS = []
-AFFIRMATIONS.append("I am loved. I am strong. I am happy.")
-AFFIRMATIONS.append("Today is a beautiful day. I am blessed.")
-AFFIRMATIONS.append("My family loves me. I am never alone.")
-AFFIRMATIONS.append("I am healthy. I am peaceful. I am joyful.")
-AFFIRMATIONS.append("I have lived a wonderful life. I am proud of myself.")
-AFFIRMATIONS.append("Every breath gives me new energy. I am calm.")
-# ------------------------------------------------------------
-# STEP 17: GAMES LIST
-# ------------------------------------------------------------
-GAMES_LIST = []
-GAMES_LIST.append("1. Memory Match")
-GAMES_LIST.append("2. Snake Game")
-GAMES_LIST.append("3. Tic-Tac-Toe")
-GAMES_LIST.append("4. Word Scramble")
-GAMES_LIST.append("5. Sudoku")
-GAMES_LIST.append("6. Sequence Memory")
-GAMES_LIST.append("7. Spot The Difference")
-GAMES_LIST.append("8. Quiz")
-GAMES_LIST.append("9. Missing Number")
-GAMES_LIST.append("10. Number Matching")
-GAMES_LIST.append("11. Word Matching")
-GAMES_LIST.append("12. Mathematics")
-# ------------------------------------------------------------
-# STEP 18: LOGIN PAGE
-# ------------------------------------------------------------
+        st.link_button("▶️ Open Video In YouTube", link, use_container_width=True)
+
+MUSIC = {
+    "Happy - SONGS": [("Happy Song", "https://www.youtube.com/watch?v=1ZYbU82GVz4"), ("Happy Piano", "https://www.youtube.com/watch?v=2OEL4P1Rz04")],
+    "Sad - CALM SONGS": [("Calm Song", "https://www.youtube.com/watch?v=1ZYbU82GVz4"), ("Calm Piano", "https://www.youtube.com/watch?v=2OEL4P1Rz04")],
+    "Sleep - SLEEP": [("Deep Sleep Music", "https://www.youtube.com/watch?v=77ZozI0rw7w"), ("Sleep Piano", "https://www.youtube.com/watch?v=2OEL4P1Rz04")],
+    "Bhajan - Devotional": [("Bhajan - Morning Prayer", "https://www.youtube.com/watch?v=inpok4MKVLM"), ("Suprabhata", "https://www.youtube.com/watch?v=1ZYbU82GVz4")],
+}
+YOGA = [
+    ("Chair Yoga", "Sit on chair. Raise hands up. Breathe in. Breathe out. 5 times.", "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600"),
+    ("Namaste Pose", "Join hands. Close eyes. Breathe slowly. 1 minute.", "https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600"),
+    ("Tree Pose", "Stand near chair. One foot on other leg. Hands up. 10 sec.", "https://images.unsplash.com/photo-1573599852326-2d4da0bbe613?w=600"),
+    ("Deep Breathing", "Breathe IN 4 counts. Hold. Breathe OUT 4 counts. 5 times.", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
+]
+AFF = ["I am loved. I am strong. I am happy.", "Today is a beautiful day. I am blessed.", "My family loves me. I am never alone."]
+GAMES = ["1. Memory Match", "2. Snake Game", "3. Tic-Tac-Toe", "4. Word Scramble", "5. Sudoku", "6. Sequence Memory", "7. Spot Difference", "8. Quiz", "9. Missing Number", "10. Number Matching", "11. Word Matching", "12. Maths"]
+
 if "user" not in st.session_state:
     st.session_state.user = None
 if st.session_state.user is None:
-    st.markdown(
-        '<div class="welcome">💖 CareBridge<br><span style="font-size:20px">Listen - See - Feel - Play</span></div>',
-        unsafe_allow_html=True
-    )
-    voice_box("Welcome to CareBridge. Your elderly companion. Tap listen button to hear my voice.")
-    st.markdown("### 🌸 Just Listen - See Pictures - Watch Videos - Play")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.markdown(
-        '<div class="yoga-card">🎵<br><b>Music</b></div>',
-        unsafe_allow_html=True
-    )
-    c2.markdown(
-        '<div class="yoga-card">🧘<br><b>Yoga</b></div>',
-        unsafe_allow_html=True
-    )
-    c3.markdown(
-        '<div class="yoga-card">🔊<br><b>Voice</b></div>',
-        unsafe_allow_html=True
-    )
-    c4.markdown(
-        '<div class="yoga-card">🤖<br><b>AI Friend</b></div>',
-        unsafe_allow_html=True
-    )
-    tL, tR = st.tabs(["🔐 Login", "✨ Create Account"])
+    st.markdown('<div class="welcome">💖 CareBridge<br><span style="font-size:18px">Listen - See - Play</span></div>', unsafe_allow_html=True)
+    voice_box("Welcome to CareBridge.")
+    tL, tR = st.tabs(["Login", "Create Account"])
     with tL:
         u = st.text_input("Username")
         p = st.text_input("Password", type="password")
         if st.button("Login", use_container_width=True):
-            q = "SELECT * FROM users WHERE username=? AND password=?"
-            cur.execute(q, (u, p))
+            cur.execute("SELECT * FROM users WHERE username=? AND password=?", (u, p))
             r = cur.fetchone()
             if r:
                 st.session_state.user = r
@@ -470,26 +124,613 @@ if st.session_state.user is None:
             if not name or not un or not pw:
                 st.error("Fill Name, Username, Password!")
             else:
-                code = "ELD-"
-                code = code + un.upper()[:4]
-                code = code + "-"
-                code = code + str(random.randint(100, 999))
+                code = "ELD-" + un.upper()[:4] + "-" + str(random.randint(100, 999))
                 try:
-                    q = "INSERT INTO users VALUES(?,?,?,?,?,?,?,?)"
-                    cur.execute(q, (un, pw, name, role, age, phone, emer, code))
+                    cur.execute("INSERT INTO users VALUES(?,?,?,?,?,?,?,?)", (un, pw, name, role, age, phone, emer, code))
                     con.commit()
                     st.success(f"Account Created! Pairing Code: {code}")
                 except:
                     st.error("Username Already Taken!")
     st.stop()
-# ------------------------------------------------------------
-# STEP 19: AFTER LOGIN - USER INFO
-# ------------------------------------------------------------
+
 user = st.session_state.user
-username = user[0]
-password = user[1]
-name = user[2]
-role = user[3]
-age = user[4]
-phone = user[5]
-emer = user[6]
+username, password, name, role, age, phone, emer, mycode = user
+st.sidebar.title(f"Hi, {name}")
+st.sidebar.write(f"Role: {role}")
+if role == "Elder":
+    st.sidebar.success(f"Your Pairing Code: {mycode}")
+if st.sidebar.button("Logout"):
+    st.session_state.user = None
+    st.rerun()
+
+if role == "Elder":
+    elder = username
+    do_checkin(elder)
+    st.markdown(f'<div class="welcome">Welcome {name} ❤️</div>', unsafe_allow_html=True)
+    voice_box("Welcome to CareBridge.")
+    cur.execute("SELECT score FROM wellness WHERE elder=? AND date=?", (elder, today))
+    wr = cur.fetchone()
+    wscore = wr[0] if wr else 0
+    st.markdown(f"### 💖 Wellness Score: **{wscore} / 100**")
+    st.progress(wscore / 100)
+    cur.execute("SELECT type,title,link,message,mood_for FROM caregiver_content WHERE elder=? ORDER BY rowid DESC LIMIT 3", (elder,))
+    sent = cur.fetchall()
+    if sent:
+        st.markdown("### 💌 Caregiver Sent You Love!")
+        for typ, title, link, msg, moodfor in sent:
+            st.markdown(f'<div class="music-card"><h3>💌 {typ} - {title}</h3><p>{msg}</p></div>', unsafe_allow_html=True)
+            if link:
+                play_youtube(link, title)
+            speak(msg)
+    t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11 = st.tabs(["💊 Medicines", "🎵 Music & Yoga", "💖 Wellness", "🤖 AI Friend", "🎮 Games", "❤️ Health", "😊 Mood", "📸 Memory", "📞 SOS", "📊 Report", "💌 For You"])
+    with t1:
+        st.header("💊 My Medicines")
+        voice_box("Your caregiver added these medicines.")
+        cur.execute("SELECT name,time,days FROM medicines WHERE elder=?", (elder,))
+        rows = cur.fetchall()
+        if rows:
+            for mn, mt, md in rows:
+                st.markdown(f'<div class="med-card"><h3>💊 {mn}</h3><p>⏰ {mt} | 📅 {md}</p></div>', unsafe_allow_html=True)
+                speak(f"Medicine {mn}. Take at {mt}.")
+            if st.button("✅ I Took My Medicine Today", use_container_width=True):
+                st.balloons()
+                st.success("Great! Well Done!")
+        else:
+            st.warning("No Medicines Yet. Ask Caregiver to Add!")
+    with t2:
+        st.header("🎵 Music & Yoga")
+        voice_box("Welcome to Music and Yoga.")
+        aff = random.choice(AFF)
+        st.markdown(f'<div class="welcome" style="font-size:22px;">✨ {aff}</div>', unsafe_allow_html=True)
+        st.markdown(f"### 🔊 {aff}")
+        speak(aff, label="🔊 TAP TO HEAR AFFIRMATION")
+        if st.button("🔄 New Affirmation"):
+            st.rerun()
+        st.markdown("---")
+        st.subheader("1. How Are You Feeling? SONGS + MUSIC!")
+        mood_choice = st.selectbox("My Mood Now", list(MUSIC.keys()))
+        for title, link in MUSIC[mood_choice]:
+            st.markdown(f'<div class="music-card"><h3>🎵 {title}</h3></div>', unsafe_allow_html=True)
+            play_youtube(link, title)
+        st.markdown("---")
+        st.subheader("2. 🧘 Yoga Posters")
+        for ytitle, ydesc, yimg in YOGA:
+            st.markdown(f"### {ytitle}")
+            st.image(yimg, width=400)
+            st.write(ydesc)
+            speak(ydesc)
+            st.markdown("---")
+    with t3:
+        st.header("💖 Wellness / 100")
+        voice_box("Let's check your wellness today.")
+        med_done = st.checkbox("✅ I Took Medicine (25)")
+        water = st.slider("💧 Glasses of Water?", 0, 8, 0)
+        mood_sel = st.selectbox("😊 Feeling?", ["😊 Happy (25)", "😐 Okay (15)", "😔 Sad (5)", "😴 Tired (10)"])
+        activity = st.selectbox("🚶 Walk?", ["Yes - 30 mins (25)", "Yes - Light Walk (15)", "No Walk (0)"])
+        mp = {"😊 Happy (25)": 25, "😐 Okay (15)": 15, "😔 Sad (5)": 5, "😴 Tired (10)": 10}[mood_sel]
+        ap = {"Yes - 30 mins (25)": 25, "Yes - Light Walk (15)": 15, "No Walk (0)": 0}[activity]
+        total = (25 if med_done else 0) + int((water / 8) * 25) + mp + ap
+        st.markdown(f"### Score: **{total} / 100**")
+        st.progress(total / 100)
+        speak(f"Your wellness score is {total} out of 100.")
+        if st.button("💾 Save Wellness"):
+            cur.execute("INSERT INTO wellness VALUES(?,?,?,?,?,?,?)", (elder, today, 25 if med_done else 0, water, mp, ap, total))
+            cur.execute("INSERT INTO mood VALUES(?,?,?,?)", (elder, mood_sel, "Wellness Check", today))
+            con.commit()
+            st.success(f"Saved! {total}/100")
+            st.balloons()
+        cur.execute("SELECT date,score FROM wellness WHERE elder=? ORDER BY date DESC LIMIT 7", (elder,))
+        rows = cur.fetchall()
+        if rows:
+            df = pd.DataFrame(rows, columns=["Date", "Score"])
+            st.dataframe(df, use_container_width=True)
+            st.bar_chart(df.set_index("Date")["Score"])
+    with t4:
+        st.header("🤖 AI Friend - Plays Music HERE!")
+        voice_box("I am your AI friend. Tell me how you feel.")
+        cur.execute("SELECT role,msg FROM chat WHERE elder=? ORDER BY rowid ASC LIMIT 20", (elder,))
+        hist = cur.fetchall()
+        for r, msg in hist:
+            if r == "user":
+                st.markdown(f"**🧑 You:** {msg}")
+            else:
+                st.markdown(f"**🤖 AI:** {msg}")
+                speak(msg)
+        if st.session_state.ai_music:
+            st.markdown(f"### 🎵 AI Playing: **{st.session_state.ai_music}**")
+            for title, link in MUSIC.get(st.session_state.ai_music, [])[:2]:
+                st.markdown(f"**🎵 {title}**")
+                play_youtube(link, title)
+        user_msg = st.text_input("Type Here - I am sad, I want music", key="ai_in")
+        if st.button("Send to AI Friend"):
+            if user_msg.strip() == "":
+                st.warning("Type something!")
+            else:
+                cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "user", user_msg, today))
+                con.commit()
+                low = user_msg.lower()
+                if any(w in low for w in ["lonely", "sad", "alone"]):
+                    reply = "I am here for you. You are not alone. I am playing Calm Music for you RIGHT HERE below!"
+                    st.session_state.ai_music = "Sad - CALM SONGS"
+                elif any(w in low for w in ["music", "song"]):
+                    reply = "Yes! I am playing Happy Music for you RIGHT HERE below!"
+                    st.session_state.ai_music = "Happy - SONGS"
+                elif any(w in low for w in ["happy"]):
+                    reply = "Wonderful! Playing Happy Songs for you below!"
+                    st.session_state.ai_music = "Happy - SONGS"
+                elif any(w in low for w in ["yoga", "walk"]):
+                    reply = "Great! See Chair Yoga in Music tab. Sit, raise hands, breathe 5 times."
+                    st.session_state.ai_music = None
+                else:
+                    reply = "Thank you for sharing. Do you want Happy Music or Calm Music? I will play it here!"
+                    st.session_state.ai_music = None
+                cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "ai", reply, today))
+                con.commit()
+                st.rerun()
+    with t5:
+        st.header("🎮 Brain Games")
+        voice_box("Choose a game. Play and win stars.")
+        cur.execute("SELECT COALESCE(SUM(marks),0), COUNT(*) FROM games WHERE elder=?", (elder,))
+        tot, cnt = cur.fetchone()
+        c1, c2, c3 = st.columns(3)
+        c1.metric("⭐ Total Score", tot)
+        c2.metric("🎮 Games Played", cnt)
+        c3.metric("🏆 Stars", cnt)
+        game = st.selectbox("Choose Game", GAMES)
+        if game.startswith("1."):
+            st.subheader("1. Memory Match")
+            if "mem_board" not in st.session_state or st.button("New Memory Game"):
+                cards = ["Apple", "Apple", "Banana", "Banana", "Grapes", "Grapes", "Mango", "Mango"]
+                random.shuffle(cards)
+                st.session_state.mem_board = cards
+                st.session_state.mem_flipped = []
+                st.session_state.mem_matched = []
+            cols = st.columns(4)
+            for i, card in enumerate(st.session_state.mem_board):
+                if i in st.session_state.mem_matched:
+                    cols[i % 4].button(f"{card} ✅", key=f"m{i}", disabled=True)
+                elif i in st.session_state.mem_flipped:
+                    cols[i % 4].button(card, key=f"m{i}", disabled=True)
+                elif cols[i % 4].button("?", key=f"m{i}"):
+                    st.session_state.mem_flipped.append(i)
+                    if len(st.session_state.mem_flipped) == 2:
+                        a, b = st.session_state.mem_flipped
+                        if st.session_state.mem_board[a] == st.session_state.mem_board[b]:
+                            st.session_state.mem_matched.extend([a, b])
+                            st.success("MATCH!")
+                        else:
+                            st.error("Not Match!")
+                        st.session_state.mem_flipped = []
+                    st.rerun()
+            if len(st.session_state.mem_matched) == 8:
+                st.balloons()
+                st.success("YOU WON! +100")
+                if st.button("Save 100"):
+                    save_game(elder, "Memory Match", 100)
+                    st.rerun()
+        if game.startswith("2."):
+            st.subheader("2. Snake Game")
+            if "snake_pos" not in st.session_state or st.button("Start New Snake"):
+                st.session_state.snake_pos = 12
+                st.session_state.snake_food = 18
+                st.session_state.snake_score = 0
+            grid = ["."] * 25
+            grid[st.session_state.snake_food] = "🍎"
+            grid[st.session_state.snake_pos] = "🐍"
+            for r in range(5):
+                cols = st.columns(5)
+                for c in range(5):
+                    cols[c].write(grid[r * 5 + c])
+            st.write(f"Score: {st.session_state.snake_score}")
+            b1, b2, b3, b4 = st.columns(4)
+            moved = False
+            if b1.button("⬆️ Up"):
+                if st.session_state.snake_pos >= 5:
+                    st.session_state.snake_pos -= 5
+                    moved = True
+            if b2.button("⬇️ Down"):
+                if st.session_state.snake_pos < 20:
+                    st.session_state.snake_pos += 5
+                    moved = True
+            if b3.button("⬅️ Left"):
+                if st.session_state.snake_pos % 5 != 0:
+                    st.session_state.snake_pos -= 1
+                    moved = True
+            if b4.button("➡️ Right"):
+                if st.session_state.snake_pos % 5 != 4:
+                    st.session_state.snake_pos += 1
+                    moved = True
+            if moved:
+                if st.session_state.snake_pos == st.session_state.snake_food:
+                    st.session_state.snake_score += 10
+                    st.success("Yummy! +10")
+                    st.session_state.snake_food = random.randint(0, 24)
+                    if st.session_state.snake_score >= 30:
+                        st.balloons()
+                        save_game(elder, "Snake Game", 80)
+                        st.success("YOU WIN! Saved 80!")
+                st.rerun()
+        if game.startswith("3."):
+            st.subheader("3. Tic-Tac-Toe - You Are X")
+            if "ttt" not in st.session_state or st.button("New Game"):
+                st.session_state.ttt = [""] * 9
+            for i in range(9):
+                if st.columns(3)[i % 3].button(st.session_state.ttt[i] or " ", key=f"ttt{i}"):
+                    if st.session_state.ttt[i] == "":
+                        st.session_state.ttt[i] = "X"
+                        empty = [j for j, v in enumerate(st.session_state.ttt) if v == ""]
+                        if empty:
+                            st.session_state.ttt[random.choice(empty)] = "O"
+                        st.rerun()
+            w = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+            winner = [st.session_state.ttt[a] for a, b, c in w if st.session_state.ttt[a] != "" and st.session_state.ttt[a] == st.session_state.ttt[b] == st.session_state.ttt[c]]
+            if winner:
+                st.success(f"{winner[0]} WINS!")
+            if winner and winner[0] == "X" and st.button("Save Win 100"):
+                save_game(elder, "Tic-Tac-Toe", 100)
+                st.rerun()
+        if game.startswith("4."):
+            st.subheader("4. Word Scramble")
+            if "scr_word" not in st.session_state or st.button("New Word"):
+                word = random.choice(["APPLE", "MANGO", "BANANA", "ORANGE", "GRAPES"])
+                lst = list(word)
+                random.shuffle(lst)
+                st.session_state.scr_word = word
+                st.session_state.scr_mix = "".join(lst)
+            st.markdown(f"### Scrambled: **{' '.join(st.session_state.scr_mix)}**")
+            ans = st.text_input("Type Correct Word")
+            if st.button("Check Word"):
+                if ans.strip().upper() == st.session_state.scr_word:
+                    st.success("CORRECT! +100")
+                    save_game(elder, "Word Scramble", 100)
+                else:
+                    st.error("Try Again!")
+        if game.startswith("5."):
+            st.subheader("5. Sudoku")
+            st.write("1 | ? | 3 | 4 -> ? = 2 | 5 | 6 | ? | 8 -> ? = 7")
+            a = st.number_input("First ?", 0, 9, 0, key="sud1")
+            b = st.number_input("Second ?", 0, 9, 0, key="sud2")
+            if st.button("Check Sudoku"):
+                if a == 2 and b == 7:
+                    st.success("Solved! +100")
+                    save_game(elder, "Sudoku", 100)
+                else:
+                    st.error("Try Again!")
+        if game.startswith("6."):
+            st.subheader("6. Sequence Memory")
+            if "seq" not in st.session_state or st.button("New Sequence"):
+                s = random.randint(2, 5)
+                step = random.randint(2, 4)
+                st.session_state.seq = [s + i * step for i in range(4)]
+                st.session_state.seq_ans = st.session_state.seq[-1] + step
+            st.markdown(f"### {' - '.join(map(str, st.session_state.seq))} - ?")
+            ans = st.number_input("Next?", 0, 100, 0, key="seqans")
+            if st.button("Check Sequence"):
+                if ans == st.session_state.seq_ans:
+                    st.success("Perfect! +100")
+                    save_game(elder, "Sequence Memory", 100)
+                else:
+                    st.error("Try Again!")
+        if game.startswith("7."):
+            st.subheader("7. Spot Difference")
+            st.markdown("### 🍎 🍎 🍎 🍏 🍎 🍎")
+            pos = st.selectbox("Which is Different?", ["Select", "1", "2", "3", "4", "5", "6"])
+            if st.button("Check Difference"):
+                if pos == "4":
+                    st.success("Found It! +100")
+                    save_game(elder, "Spot Difference", 100)
+                else:
+                    st.error("Hint: 4th is Green!")
+        if game.startswith("8."):
+            st.subheader("8. Quiz")
+            q1 = st.radio("Days in week?", ["5", "7", "10"], key="q1")
+            q2 = st.radio("Sun Color?", ["Yellow", "Blue", "Green"], key="q2")
+            q3 = st.radio("10+10?", ["10", "20", "30"], key="q3")
+            if st.button("Submit Quiz"):
+                sc = (q1 == "7") + (q2 == "Yellow") + (q3 == "20")
+                st.success(f"You Got {sc}/3!")
+                if sc == 3:
+                    save_game(elder, "Quiz", 100)
+                    st.balloons()
+        if game.startswith("9."):
+            st.subheader("9. Missing Number")
+            st.write("10, 20, __, 40, 50")
+            a = st.number_input("Missing?", 0, 100, 0, key="missnum")
+            if st.button("Check Missing"):
+                if a == 30:
+                    st.success("Correct! +100")
+                    save_game(elder, "Missing Number", 100)
+                else:
+                    st.error("Try Again!")
+        if game.startswith("10."):
+            st.subheader("10. Number Matching")
+            if "nm_x" not in st.session_state or st.button("New Numbers"):
+                st.session_state.nm_x = random.randint(5, 20)
+                st.session_state.nm_y = random.randint(5, 20)
+            st.write(f"{st.session_state.nm_x} + {st.session_state.nm_y} = ?")
+            a = st.number_input("Answer", 0, 100, 0, key="nmans")
+            if st.button("Check Number"):
+                if a == st.session_state.nm_x + st.session_state.nm_y:
+                    st.success("Correct! +100")
+                    save_game(elder, "Number Matching", 100)
+                    del st.session_state.nm_x
+                else:
+                    st.error("Try Again!")
+        if game.startswith("11."):
+            st.subheader("11. Word Matching")
+            st.write("SUN is to DAY, MOON is to ?")
+            a = st.selectbox("Choose", ["Select", "NIGHT", "MORNING"], key="wm")
+            if st.button("Check Word Match"):
+                if a == "NIGHT":
+                    st.success("Correct! +100")
+                    save_game(elder, "Word Matching", 100)
+                else:
+                    st.error("Try Again!")
+        if game.startswith("12."):
+            st.subheader("12. Maths")
+            if "math_x" not in st.session_state or st.button("New Math"):
+                st.session_state.math_x = random.randint(10, 30)
+                st.session_state.math_y = random.randint(5, 15)
+            st.write(f"{st.session_state.math_x} + {st.session_state.math_y} = ?")
+            a = st.number_input("Answer", 0, 100, 0, key="mathans")
+            if st.button("Check Maths"):
+                if a == st.session_state.math_x + st.session_state.math_y:
+                    st.success("Math Genius! +100")
+                    save_game(elder, "Maths", 100)
+                    del st.session_state.math_x
+                else:
+                    st.error("Try Again!")
+        cur.execute("SELECT game,marks,date FROM games WHERE elder=? ORDER BY rowid DESC LIMIT 10", (elder,))
+        rows = cur.fetchall()
+        if rows:
+            st.dataframe(pd.DataFrame(rows, columns=["Game", "Marks", "Date"]), use_container_width=True)
+    with t6:
+        st.header("❤️ My Health")
+        voice_box("Add your BP, Sugar and Weight.")
+        bp = st.text_input("BP - e.g. 120/80")
+        sg = st.text_input("Sugar")
+        wt = st.text_input("Weight")
+        if st.button("Save Health"):
+            cur.execute("INSERT INTO health VALUES(?,?,?,?,?)", (elder, bp, sg, wt, today))
+            con.commit()
+            st.success("Health Saved!")
+        cur.execute("SELECT bp,sugar,weight,date FROM health WHERE elder=? ORDER BY rowid DESC LIMIT 10", (elder,))
+        rows = cur.fetchall()
+        if rows:
+            st.dataframe(pd.DataFrame(rows, columns=["BP", "Sugar", "Weight", "Date"]), use_container_width=True)
+    with t7:
+        st.header("😊 How Are You Feeling?")
+        voice_box("Tell me your mood. Caregiver will send music.")
+        mood = st.selectbox("My Mood", ["😊 Happy", "😐 Okay", "😔 Sad", "😡 Angry", "😴 Tired"])
+        note = st.text_input("Note - What Happened?")
+        if st.button("Save Mood"):
+            cur.execute("INSERT INTO mood VALUES(?,?,?,?)", (elder, mood, note, today))
+            con.commit()
+            st.success("Mood Saved!")
+            st.balloons()
+        cur.execute("SELECT mood,note,date FROM mood WHERE elder=? ORDER BY rowid DESC LIMIT 10", (elder,))
+        rows = cur.fetchall()
+        if rows:
+            st.dataframe(pd.DataFrame(rows, columns=["Mood", "Note", "Date"]), use_container_width=True)
+    with t8:
+        st.header("📸 Memory Lane")
+        voice_box("Upload family photos. See your memories.")
+        up = st.file_uploader("📷 Upload Photo", type=["jpg", "png", "jpeg"])
+        ptitle = st.text_input("Memory Title")
+        pdesc = st.text_area("Memory Story")
+        if st.button("💾 Save This Memory"):
+            if up is None:
+                st.error("Upload Photo First!")
+            else:
+                cur.execute("INSERT INTO photos VALUES(?,?,?,?,?)", (elder, ptitle, pdesc, up.read(), today))
+                con.commit()
+                st.success("Memory Saved!")
+                st.balloons()
+        cur.execute("SELECT title,desc,photo,date FROM photos WHERE elder=? ORDER BY rowid DESC", (elder,))
+        prows = cur.fetchall()
+        for title, desc, blob, date in prows:
+            st.markdown(f"### 💖 {title} - {date}")
+            try:
+                st.image(io.BytesIO(blob), width=400)
+            except:
+                pass
+            st.write(desc)
+            speak(f"This is your memory {title}. {desc}")
+    with t9:
+        st.header("📞 SOS")
+        voice_box("If you need help, press SOS.")
+        st.error("Need help? Press below!")
+        if st.button("🚨 SEND SOS - I NEED HELP!", use_container_width=True):
+            cur.execute("INSERT INTO sos VALUES(?,?,?)", (elder, "NEED HELP!", today))
+            con.commit()
+            st.success("SOS Sent! Help is Coming!")
+            st.balloons()
+    with t10:
+        st.header("📊 Weekly Report")
+        voice_box("Here is your weekly report.")
+        cur.execute("SELECT date,score FROM wellness WHERE elder=? ORDER BY date DESC LIMIT 7", (elder,))
+        wrows = cur.fetchall()
+        cur.execute("SELECT mood,note,date FROM mood WHERE elder=? ORDER BY rowid DESC LIMIT 7", (elder,))
+        mrows = cur.fetchall()
+        cur.execute("SELECT game,marks,date FROM games WHERE elder=? ORDER BY rowid DESC LIMIT 10", (elder,))
+        grows = cur.fetchall()
+        if wrows:
+            wdf = pd.DataFrame(wrows, columns=["Date", "Wellness Score"])
+            st.dataframe(wdf, use_container_width=True)
+            st.bar_chart(wdf.set_index("Date")["Wellness Score"])
+        if mrows:
+            st.dataframe(pd.DataFrame(mrows, columns=["Mood", "Note", "Date"]), use_container_width=True)
+        if grows:
+            st.dataframe(pd.DataFrame(grows, columns=["Game", "Marks", "Date"]), use_container_width=True)
+        if wrows or mrows or grows:
+            report = f"CareBridge Report for {name}\n{wrows}\n{mrows}\n{grows}"
+            st.download_button("📥 Download Report", data=report, file_name=f"CareBridge_{elder}.txt", mime="text/plain")
+        st.header("🏆 Leaderboard")
+        cur.execute("SELECT elder, COALESCE(SUM(marks),0) as total FROM games GROUP BY elder ORDER BY total DESC")
+        rows = cur.fetchall()
+        if rows:
+            st.dataframe(pd.DataFrame(rows, columns=["Elder", "Total Score"]), use_container_width=True)
+    with t11:
+        st.header("💌 For You - From Caregiver")
+        voice_box("Your caregiver sent you love.")
+        cur.execute("SELECT type,title,link,message,mood_for FROM caregiver_content WHERE elder=? ORDER BY rowid DESC", (elder,))
+        rows = cur.fetchall()
+        if rows:
+            for typ, title, link, msg, moodfor in rows:
+                st.markdown(f'<div class="music-card"><h3>💌 {typ} - For {moodfor}</h3><h3>{title}</h3><p>{msg}</p></div>', unsafe_allow_html=True)
+                if link:
+                    play_youtube(link, title)
+                speak(msg)
+        else:
+            st.info("No message yet. Tell caregiver your mood!")
+else:
+    st.markdown(f'<div class="welcome">Caregiver - {name} 👀</div>', unsafe_allow_html=True)
+    voice_box("Welcome caregiver. You can add medicines and send music.")
+    code_in = st.text_input("Enter Elder Pairing Code")
+    if st.button("Connect Elder"):
+        cur.execute("SELECT username,name FROM users WHERE pair_code=? AND role='Elder'", (code_in,))
+        r = cur.fetchone()
+        if r:
+            cur.execute("INSERT OR IGNORE INTO links VALUES(?,?)", (username, r[0]))
+            con.commit()
+            st.success(f"Connected to {r[1]}!")
+        else:
+            st.error("Wrong Code!")
+    cur.execute("SELECT elder FROM links WHERE caregiver=?", (username,))
+    linked = [x[0] for x in cur.fetchall()]
+    if not linked:
+        st.warning("No Elder Connected Yet.")
+        st.stop()
+    elder_sel = st.selectbox("Select Elder", linked)
+    cur.execute("SELECT name,age,phone,emergency FROM users WHERE username=?", (elder_sel,))
+    info = cur.fetchone()
+    st.success(f"Monitoring: {info[0]} | Age: {info[1]} | Phone: {info[2]} | Emergency: {info[3]}")
+    cur.execute("SELECT last_checkin FROM checkins WHERE elder=?", (elder_sel,))
+    ck = cur.fetchone()
+    if ck:
+        try:
+            last_dt = datetime.datetime.strptime(ck[0], "%Y-%m-%d %H:%M")
+            diff = (datetime.datetime.now() - last_dt).total_seconds() / 3600
+            if diff > 24:
+                st.error(f"🚨 INACTIVITY ALERT! Last active: {ck[0]} - CALL THEM!")
+            elif diff > 6:
+                st.warning(f"⚠️ Last active {ck[0]} - {diff:.1f} hrs ago.")
+            else:
+                st.success(f"✅ Active Recently: {ck[0]}")
+        except:
+            st.info(f"Last: {ck[0]}")
+    else:
+        st.error("🚨 INACTIVITY ALERT! Elder NEVER checked in!")
+    cur.execute("SELECT mood,note,date FROM mood WHERE elder=? ORDER BY rowid DESC LIMIT 1", (elder_sel,))
+    latest_mood = cur.fetchone()
+    if latest_mood:
+        st.info(f"💬 Elder Latest Mood: {latest_mood[0]} - {latest_mood[1]}")
+    c1, c2, c3, c4, c5, c6 = st.tabs(["👀 Overview", "💊 Medicines - YOU ADD", "💌 Send Music", "🎮 Games - VIEW ONLY", "📞 SOS + Memories", "📊 Report"])
+    with c1:
+        st.header("👀 Overview")
+        cur.execute("SELECT COALESCE(SUM(marks),0), COUNT(*) FROM games WHERE elder=?", (elder_sel,))
+        tot, cnt = cur.fetchone()
+        cur.execute("SELECT score FROM wellness WHERE elder=? ORDER BY date DESC LIMIT 1", (elder_sel,))
+        ws = cur.fetchone()
+        cc1, cc2, cc3 = st.columns(3)
+        cc1.metric("Game Score", tot)
+        cc2.metric("Games Played", cnt)
+        cc3.metric("Wellness /100", ws[0] if ws else 0)
+        cur.execute("SELECT mood,note,date FROM mood WHERE elder=? ORDER BY rowid DESC LIMIT 5", (elder_sel,))
+        rows = cur.fetchall()
+        if rows:
+            st.dataframe(pd.DataFrame(rows, columns=["Mood", "Note", "Date"]), use_container_width=True)
+        cur.execute("SELECT bp,sugar,weight,date FROM health WHERE elder=? ORDER BY rowid DESC LIMIT 5", (elder_sel,))
+        rows = cur.fetchall()
+        if rows:
+            st.dataframe(pd.DataFrame(rows, columns=["BP", "Sugar", "Weight", "Date"]), use_container_width=True)
+    with c2:
+        st.header("💊 Add Medicine For Elder")
+        mn = st.text_input("Medicine Name")
+        mt = st.text_input("Time - e.g. 8 AM")
+        md = st.selectbox("Days", ["Daily", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
+        if st.button("➕ Add Medicine", use_container_width=True):
+            if mn.strip() == "":
+                st.error("Type Medicine Name!")
+            else:
+                cur.execute("INSERT INTO medicines VALUES(?,?,?,?)", (elder_sel, mn, mt, md))
+                con.commit()
+                st.success("Added! Elder can see it now!")
+                st.rerun()
+        cur.execute("SELECT name,time,days FROM medicines WHERE elder=?", (elder_sel,))
+        rows = cur.fetchall()
+        for i, (mname, mtime, mdays) in enumerate(rows):
+            col1, col2 = st.columns([4, 1])
+            col1.write(f"💊 **{mname}** - ⏰ {mtime} - 📅 {mdays}")
+            if col2.button("🗑️ Delete", key=f"delmed{i}"):
+                cur.execute("DELETE FROM medicines WHERE elder=? AND name=? AND time=?", (elder_sel, mname, mtime))
+                con.commit()
+                st.rerun()
+    with c3:
+        st.header("💌 Send Music / Affirmation")
+        send_type = st.selectbox("What?", ["🎵 Music", "🧘 Meditation", "✨ Affirmation", "💖 Love Message"])
+        mood_for = st.selectbox("For Mood?", ["😊 Happy", "😔 Sad / Lonely", "😴 Tired / Sleep", "😡 Angry", "😐 Okay"])
+        send_title = st.text_input("Title")
+        send_link = st.text_input("YouTube Link")
+        send_msg = st.text_area("Your Message")
+        if st.button("💌 SEND TO ELDER NOW!", use_container_width=True):
+            if send_title.strip() == "":
+                st.error("Type a Title!")
+            else:
+                cur.execute("INSERT INTO caregiver_content VALUES(?,?,?,?,?,?,?)", (elder_sel, send_type, send_title, send_link, send_msg, today, mood_for))
+                con.commit()
+                st.success("Sent!")
+                st.balloons()
+        if send_link:
+            play_youtube(send_link, "Preview")
+        qq1, qq2, qq3 = st.columns(3)
+        if qq1.button("😊 Send Happy Song"):
+            cur.execute("INSERT INTO caregiver_content VALUES(?,?,?,?,?,?,?)", (elder_sel, "🎵 Music", "Happy Song", "https://www.youtube.com/watch?v=1ZYbU82GVz4", "You are happy! Dance!", today, "😊 Happy"))
+            con.commit()
+            st.success("Happy Song Sent!")
+        if qq2.button("😔 Send Calm"):
+            cur.execute("INSERT INTO caregiver_content VALUES(?,?,?,?,?,?,?)", (elder_sel, "🧘 Meditation", "Calm Meditation", "https://www.youtube.com/watch?v=1ZYbU82GVz4", "Close eyes, breathe slowly.", today, "😔 Sad"))
+            con.commit()
+            st.success("Calm Sent!")
+        if qq3.button("✨ Send Affirmation"):
+            cur.execute("INSERT INTO caregiver_content VALUES(?,?,?,?,?,?,?)", (elder_sel, "✨ Affirmation", "You Are Loved", "", "You are loved. You are strong.", today, "💖 Love"))
+            con.commit()
+            st.success("Affirmation Sent!")
+    with c4:
+        st.header("🎮 Elder Games - VIEW ONLY")
+        cur.execute("SELECT game,marks,date FROM games WHERE elder=? ORDER BY rowid DESC", (elder_sel,))
+        rows = cur.fetchall()
+        if rows:
+            df = pd.DataFrame(rows, columns=["Game", "Marks", "Date"])
+            st.dataframe(df, use_container_width=True)
+            st.bar_chart(df.set_index("Game")["Marks"])
+        else:
+            st.info("Elder Has Not Played Yet.")
+    with c5:
+        st.header("📞 SOS + Memories")
+        cur.execute("SELECT msg,date FROM sos WHERE elder=? ORDER BY rowid DESC", (elder_sel,))
+        rows = cur.fetchall()
+        if rows:
+            for r in rows:
+                st.error(f"🚨 SOS: {r[0]} on {r[1]}")
+        else:
+            st.success("No SOS. Elder is Safe ✅")
+        cur.execute("SELECT title,desc,photo,date FROM photos WHERE elder=? ORDER BY rowid DESC LIMIT 5", (elder_sel,))
+        prows = cur.fetchall()
+        for title, desc, blob, date in prows:
+            st.markdown(f"**{title}** - {date}")
+            try:
+                st.image(io.BytesIO(blob), width=300)
+            except:
+                pass
+            st.write(desc)
+    with c6:
+        st.header("📊 Elder Report")
+        cur.execute("SELECT date,score FROM wellness WHERE elder=? ORDER BY date DESC LIMIT 7", (elder_sel,))
+        wrows = cur.fetchall()
+        if wrows:
+            wdf = pd.DataFrame(wrows, columns=["Date", "Wellness Score"])
+            st.dataframe(wdf, use_container_width=True)
+            st.bar_chart(wdf.set_index("Date")["Wellness Score"])
+        else:
+            st.info("No Wellness Data Yet.")
