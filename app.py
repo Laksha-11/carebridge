@@ -1,11 +1,179 @@
+# CareBridge - FINAL - ENGLISH ONLY - YOUTUBE SEARCH IDEA
+# Elder taps button -> Opens YouTube Search -> Elder selects ANY video!
+import streamlit as st
+import sqlite3, random, datetime, pandas as pd, io, re
+import streamlit.components.v1 as components
+
+st.set_page_config(page_title="CareBridge", page_icon="💖", layout="wide")
+st.markdown("""
+<style>
+.stApp {background: linear-gradient(180deg,#FFF7ED,#FFE4E6,#DBEAFE);}
+.welcome {background:linear-gradient(90deg,#F43F5E,#F97316,#FACC15);color:white;padding:20px;border-radius:20px;text-align:center;font-size:32px;font-weight:800;}
+.med-card {background:white;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #F43F5E;}
+.music-card {background:white;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #7C3AED;}
+</style>
+""", unsafe_allow_html=True)
+
+con = sqlite3.connect("carebridge_v4.db", check_same_thread=False)
+cur = con.cursor()
+cur.execute("CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY,password TEXT,name TEXT,role TEXT,age INTEGER,phone TEXT,emergency TEXT,pair_code TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS medicines(elder TEXT,name TEXT,time TEXT,days TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS games(elder TEXT,game TEXT,marks INTEGER,level TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS health(elder TEXT,bp TEXT,sugar TEXT,weight TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS mood(elder TEXT,mood TEXT,note TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS sos(elder TEXT,msg TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS links(caregiver TEXT,elder TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS wellness(elder TEXT,date TEXT,medicine_done INTEGER,water INTEGER,mood_score INTEGER,activity INTEGER,score INTEGER)")
+cur.execute("CREATE TABLE IF NOT EXISTS checkins(elder TEXT,last_checkin TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS photos(elder TEXT,title TEXT,desc TEXT,photo BLOB,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS chat(elder TEXT,role TEXT,msg TEXT,date TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS caregiver_content(elder TEXT,type TEXT,title TEXT,link TEXT,message TEXT,date TEXT,mood_for TEXT)")
+con.commit()
+today = str(datetime.date.today())
+now_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+
+def save_game(e, g, m):
+    cur.execute("INSERT INTO games VALUES(?,?,?,?,?)", (e, g, m, "Easy", today))
+    con.commit()
+
+def do_checkin(e):
+    cur.execute("INSERT OR REPLACE INTO checkins VALUES(?,?,?)", (e, now_str, today))
+    con.commit()
+
+# VOICE - ENGLISH ONLY
+if "speak_n" not in st.session_state:
+    st.session_state.speak_n = 0
+if "ai_music" not in st.session_state:
+    st.session_state.ai_music = None
+
+def speak(text, label="TAP TO LISTEN"):
+    st.session_state.speak_n += 1
+    uid = f"s{st.session_state.speak_n}_{random.randint(1, 99999)}"
+    safe = text.replace("'", "").replace('"', "").replace("\n", " ")[:300]
+    html = f"""
+    <div>
+    <button id="{uid}" onclick="
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance('{safe}');
+      u.lang = 'en-US';
+      u.rate = 0.85;
+      u.volume = 1;
+      window.speechSynthesis.speak(u);
+      document.getElementById('{uid}').innerText='Speaking... Tap Again';
+    " style="background:linear-gradient(90deg,#7C3AED,#EC4899);color:white;border:none;padding:15px;width:100%;border-radius:18px;font-size:18px;font-weight:700;cursor:pointer;">{label} 🔊</button>
+    <p style="text-align:center;font-size:13px;color:#555;">Tap button - Speaks in English - Volume UP 🔊</p>
+    </div>
+    """
+    components.html(html, height=90)
+
+def voice_box(t):
+    st.info(f"🔊 {t}")
+    speak(t)
+
+# YOUTUBE - SEARCH LINKS OPEN DIRECTLY IN YOUTUBE - ELDER SELECTS ANY VIDEO!
+def play_youtube(link, title=""):
+    if not link:
+        return
+    if "results?search_query=" in link:
+        st.markdown(f"**🎥 {title}**")
+        st.link_button(f"▶️ TAP HERE - Open {title} In YouTube - Select Any Video!", link, use_container_width=True)
+        return
+    m = re.search(r'(?:v=|youtu\\.be/|shorts/|embed/)([A-Za-z0-9_-]{{11}})', link or "")
+    if m:
+        vid = m.group(1)
+        st.markdown(f"**🎥 {title}**")
+        iframe = f'<iframe width="100%" height="315" src="https://www.youtube-nocookie.com/embed/{vid}?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+        components.html(iframe, height=320)
+        st.link_button(f"▶️ If Not Playing, TAP HERE To Open In YouTube - {title}", f"https://www.youtube.com/watch?v={vid}", use_container_width=True)
+    else:
+        st.link_button(f"▶️ TAP HERE - Open {title} In YouTube", link, use_container_width=True)
+
+# SEARCH MUSIC - NO FIXED SONGS - TAP -> YOUTUBE SEARCH -> ELDER SELECTS!
+SEARCH_MUSIC = {
+    "😊 Happy Songs": "happy songs kannada telugu hindi old songs",
+    "😔 Sad / Calm Songs": "calm soothing songs hindi kannada",
+    "😴 Sleep Songs": "deep sleep music relaxing",
+    "🧘 Meditation Music": "meditation music om chanting",
+    "🙏 Devotional - Bhajan": "kannada devotional bhajan suprabhata",
+    "🙏 Happy Devotional": "happy devotional songs kannada",
+    "🎵 Old Hindi Songs": "old hindi songs kishore kumar lata mangeshkar",
+    "🎵 Kannada Songs": "kannada old songs hits",
+}
+# For AI Friend - maps mood to search query
+AI_SEARCH = {
+    "Happy - SONGS": "happy songs",
+    "Sad - CALM SONGS": "calm soothing songs",
+    "Sleep - SLEEP": "deep sleep music",
+    "Meditation - MUSIC": "meditation music om chanting",
+}
+YOGA = [
+    ("Chair Yoga - Sit & Stretch", "Sit on chair. Raise hands up. Breathe in. Breathe out. Do 5 times.", "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600"),
+    ("Namaste - Prayer Pose", "Join hands. Close eyes. Breathe slowly. Feel peace. 1 minute.", "https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600"),
+    ("Tree Pose - Stand Strong", "Stand near chair. One foot on other leg. Hands up. Hold 10 sec.", "https://images.unsplash.com/photo-1573599852326-2d4da0bbe613?w=600"),
+    ("Deep Breathing - Relax", "Sit. Breathe IN 4 counts. Hold. Breathe OUT 4 counts. Repeat 5 times.", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
+    ("Lion Pose - Face Yoga", "Open mouth wide. Tongue out. Say Haaaa! Laugh! Very fun!", "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=600"),
+    ("Walking Yoga - Slow Walk", "Walk slowly in garden. Look at trees. Breathe fresh air. Smile!", "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600"),
+]
+AFF = ["I am loved. I am strong. I am happy.", "Today is a beautiful day. I am blessed.", "My family loves me. I am never alone.", "I am healthy. I am peaceful. I am joyful."]
+GAMES = ["1. Memory Match", "2. Snake Game", "3. Tic-Tac-Toe", "4. Word Scramble", "5. Sudoku", "6. Sequence Memory", "7. Spot Difference", "8. Quiz", "9. Missing Number", "10. Number Matching", "11. Word Matching", "12. Maths"]
+
+if "user" not in st.session_state:
+    st.session_state.user = None
+if st.session_state.user is None:
+    st.markdown('<div class="welcome">💖 CareBridge<br><span style="font-size:18px">Listen - See - Play</span></div>', unsafe_allow_html=True)
+    voice_box("Welcome to CareBridge. Your elderly companion. Tap listen button to hear my voice.")
+    tL, tR = st.tabs(["Login", "Create Account"])
+    with tL:
+        u = st.text_input("Username")
+        p = st.text_input("Password", type="password")
+        if st.button("Login", use_container_width=True):
+            cur.execute("SELECT * FROM users WHERE username=? AND password=?", (u, p))
+            r = cur.fetchone()
+            if r:
+                st.session_state.user = r
+                st.rerun()
+            else:
+                st.error("Wrong Username / Password!")
+    with tR:
+        name = st.text_input("Full Name")
+        un = st.text_input("Choose Username")
+        pw = st.text_input("Choose Password", type="password")
+        role = st.selectbox("I am a", ["Elder", "Caregiver"])
+        age = st.number_input("Age", 1, 120, 65)
+        phone = st.text_input("Phone")
+        emer = st.text_input("Emergency Contact")
+        if st.button("Create My Account", use_container_width=True):
+            if not name or not un or not pw:
+                st.error("Fill Name, Username, Password!")
+            else:
+                code = str(random.randint(100000, 999999))
+                try:
+                    cur.execute("INSERT INTO users VALUES(?,?,?,?,?,?,?,?)", (un, pw, name, role, age, phone, emer, code))
+                    con.commit()
+                    st.success(f"Account Created! Your 6-Digit Pairing Code: {code}")
+                    st.markdown(f"# 🔑 YOUR CODE: {code}")
+                    st.info("Elder: Give this code to Caregiver. Caregiver: Type this code to connect!")
+                except:
+                    st.error("Username Already Taken!")
+    st.stop()
+
+user = st.session_state.user
+username, password, name, role, age, phone, emer, mycode = user
+st.sidebar.title(f"Hi, {name}")
+st.sidebar.write(f"Role: {role}")
+if role == "Elder":
+    st.sidebar.markdown("### 🔑 YOUR PAIRING CODE")
+    st.sidebar.markdown(f"# **{mycode}**")
+    st.sidebar.info("Give this 6-digit code to your Caregiver!")
+if st.sidebar.button("Logout"):
+    st.session_state.user = None
+    st.rerun()
+
 if role == "Elder":
     elder = username
     do_checkin(elder)
     st.markdown(f'<div class="welcome">Welcome {name} ❤️</div>', unsafe_allow_html=True)
     voice_box("Welcome. Today is a beautiful day.")
-    st.markdown("### 💡 Today's Health Tip")
-    tip2 = random.choice(HEALTH_TIPS)
-    st.markdown(f'<div class="tip-card"><h3>💡 {tip2}</h3></div>', unsafe_allow_html=True)
     cur.execute("SELECT name,time,days FROM medicines WHERE elder=?", (elder,))
     med_rows = cur.fetchall()
     if med_rows:
@@ -39,8 +207,6 @@ if role == "Elder":
                 st.success("Great! Well Done!")
         else:
             st.warning("No Medicines Yet. Ask Caregiver to Add!")
-        st.markdown("### 💡 Health Tip")
-        st.info(random.choice(HEALTH_TIPS))
     with t2:
         st.header("🎵 Music, Meditation & Yoga")
         voice_box("Welcome to Music and Yoga. Tap button. YouTube will open. You can select any video you like.")
@@ -59,7 +225,7 @@ if role == "Elder":
             st.link_button(f"▶️ TAP HERE - Open {label} In YouTube - Select Any Video!", search_url, use_container_width=True)
             st.markdown("---")
         st.markdown("---")
-        st.subheader("2. 🧘 Yoga Posters - SEE & FOLLOW! - 12 Posters!")
+        st.subheader("2. 🧘 Yoga Posters - SEE & FOLLOW!")
         speak("Look at yoga posters. Follow picture. Do slowly.")
         for ytitle, ydesc, yimg in YOGA:
             st.markdown(f"### {ytitle}")
@@ -92,128 +258,74 @@ if role == "Elder":
             df = pd.DataFrame(rows, columns=["Date", "Score"])
             st.dataframe(df, use_container_width=True)
             st.bar_chart(df.set_index("Date")["Score"])
-        st.markdown("### 💡 Health Tip")
-        st.info(random.choice(HEALTH_TIPS))
     with t4:
-        st.header("🤖 AI Friend - Your Private Friend!")
-        voice_box("Hello! I am your AI friend. Your chat is private. I will not show old chat. Tell me how you feel.")
-        st.info("🔒 Private: Your old chat is NOT shown here. Only my latest reply shows. Your chat is safe!")
-        if st.session_state.ai_reply:
-            st.markdown(f'<div class="music-card"><h3>🤖 AI Friend Says:</h3><p style="font-size:20px;">{st.session_state.ai_reply}</p></div>', unsafe_allow_html=True)
-            speak(st.session_state.ai_reply)
-        if st.session_state.ai_ask_music:
-            st.markdown("### 🎵 Which Type Of Music Do You Want? TAP One!")
-            m1, m2, m3, m4 = st.columns(4)
-            if m1.button("😊 Happy Songs"):
-                st.session_state.ai_music = "Happy - SONGS"
-                st.session_state.ai_reply = "Great! Tap button below - YouTube will open with Happy Songs. Select any song you like!"
-                st.session_state.ai_ask_music = False
-                st.rerun()
-            if m2.button("🙏 Devotional"):
-                st.session_state.ai_music = "Devotional - Bhajan"
-                st.session_state.ai_reply = "Wonderful! Tap button below - YouTube will open with Devotional Bhajan. Select any!"
-                st.session_state.ai_ask_music = False
-                st.rerun()
-            if m3.button("🧘 Meditation"):
-                st.session_state.ai_music = "Meditation - MUSIC"
-                st.session_state.ai_reply = "Perfect! Tap button below - YouTube will open with Meditation. Select any!"
-                st.session_state.ai_ask_music = False
-                st.rerun()
-            if m4.button("😴 Sleep"):
-                st.session_state.ai_music = "Sleep - SLEEP"
-                st.session_state.ai_reply = "Okay! Tap button below - YouTube will open with Sleep Music. Sweet dreams!"
-                st.session_state.ai_ask_music = False
-                st.rerun()
+        st.header("🤖 AI Friend - Chat, Joke, Music!")
+        voice_box("I am your AI friend. Tell me how you feel. Ask me for a joke or music.")
+        cur.execute("SELECT role,msg FROM chat WHERE elder=? ORDER BY rowid ASC LIMIT 20", (elder,))
+        hist = cur.fetchall()
+        for r, msg in hist:
+            if r == "user":
+                st.markdown(f"**🧑 You:** {msg}")
+            else:
+                st.markdown(f"**🤖 AI Friend:** {msg}")
+                speak(msg)
         if st.session_state.ai_music:
             st.markdown(f"### 🎵 AI Suggests: **{st.session_state.ai_music}**")
             qtext = AI_SEARCH.get(st.session_state.ai_music, "happy songs")
             search_url = "https://www.youtube.com/results?search_query=" + qtext.replace(" ", "+")
             st.link_button(f"▶️ TAP HERE - Open {st.session_state.ai_music} In YouTube - Select Any Video!", search_url, use_container_width=True)
-            st.markdown("👆 This opens YouTube Search - Same as Music & Yoga Tab! Select any video you like!")
-        st.markdown("---")
-        st.markdown("### 💬 Talk To AI Friend - Type Here")
-        user_msg = st.text_input("Type Here - I feel lonely / I want music / Tell me a joke", key="ai_in")
+        user_msg = st.text_input("Type Here - I am sad, I want music / Tell me a joke / I want yoga", key="ai_in")
         if st.button("Send to AI Friend"):
             if user_msg.strip() == "":
                 st.warning("Type something!")
             else:
+                cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "user", user_msg, today))
+                con.commit()
                 low = user_msg.lower()
                 if any(w in low for w in ["joke", "funny", "laugh"]):
-                    st.session_state.ai_reply = random.choice(JOKES) + " Want another joke? Type - Joke again!"
+                    reply = "Why did the banana go to the doctor? Because it wasn't peeling well! Ha ha ha! Want another joke?"
                     st.session_state.ai_music = None
-                    st.session_state.ai_ask_music = False
-                elif any(w in low for w in ["lonely", "alone", "sad", "depressed", "cry"]):
-                    st.session_state.ai_reply = f"I am here for you {name}! You are NOT alone. You are loved! Let's make you HAPPY! Do you want Happy Songs or Happy Devotional? Tell me Happy or Devotional - I will open YouTube for you!"
+                elif any(w in low for w in ["lonely", "sad", "alone"]):
+                    reply = "I am here for you. You are not alone. Tap the button below - YouTube will open with Calm Songs. Select any song you like!"
+                    st.session_state.ai_music = "Sad - CALM SONGS"
+                elif any(w in low for w in ["music", "song"]):
+                    reply = "Yes! Tap button below - YouTube will open with Happy Songs. Select any song you like!"
                     st.session_state.ai_music = "Happy - SONGS"
-                    st.session_state.ai_ask_music = True
-                elif any(w in low for w in ["music", "song", "play"]):
-                    if any(w in low for w in ["devotional", "bhajan", "god", "prayer"]):
-                        st.session_state.ai_reply = "Great! Opening Devotional for you! Tap button below - YouTube will open with Devotional. Select any!"
-                        st.session_state.ai_music = "Devotional - Bhajan"
-                        st.session_state.ai_ask_music = False
-                    elif any(w in low for w in ["meditation", "om", "peace", "calm"]):
-                        st.session_state.ai_reply = "Perfect! Opening Meditation for you! Tap button below - YouTube will open with Meditation. Select any!"
-                        st.session_state.ai_music = "Meditation - MUSIC"
-                        st.session_state.ai_ask_music = False
-                    elif any(w in low for w in ["sleep"]):
-                        st.session_state.ai_reply = "Okay! Opening Sleep Music! Tap button below!"
-                        st.session_state.ai_music = "Sleep - SLEEP"
-                        st.session_state.ai_ask_music = False
-                    elif any(w in low for w in ["happy"]):
-                        st.session_state.ai_reply = "Wonderful! Opening Happy Songs! Tap button below - YouTube will open! Select any!"
-                        st.session_state.ai_music = "Happy - SONGS"
-                        st.session_state.ai_ask_music = False
-                    else:
-                        st.session_state.ai_reply = "Yes! Which type of music do you want? Tell me one: Happy Songs, Devotional, Meditation, Sleep, or Old Songs? Or TAP a button above!"
-                        st.session_state.ai_music = None
-                        st.session_state.ai_ask_music = True
                 elif any(w in low for w in ["happy"]):
-                    st.session_state.ai_reply = "Wonderful! You are happy! Let's celebrate! Want Happy Songs or Happy Devotional? Tell me!"
-                    st.session_state.ai_music = None
-                    st.session_state.ai_ask_music = True
-                elif any(w in low for w in ["devotional", "bhajan"]):
-                    st.session_state.ai_reply = "Wonderful! Opening Devotional Bhajan for you! Tap button below - YouTube will open!"
-                    st.session_state.ai_music = "Devotional - Bhajan"
-                    st.session_state.ai_ask_music = False
-                elif any(w in low for w in ["meditation"]):
-                    st.session_state.ai_reply = "Perfect! Opening Meditation! Tap button below!"
+                    reply = "Wonderful! You are happy! Tap button below - YouTube will open with Happy Songs. Select any!"
+                    st.session_state.ai_music = "Happy - SONGS"
+                elif any(w in low for w in ["meditation", "devotional", "bhajan"]):
+                    reply = "Tap button below - YouTube will open with Meditation / Devotional. Select any video you like!"
                     st.session_state.ai_music = "Meditation - MUSIC"
-                    st.session_state.ai_ask_music = False
                 elif any(w in low for w in ["yoga", "walk", "exercise"]):
-                    st.session_state.ai_reply = "Great! Go to Music and Yoga tab. See Chair Yoga poster. Sit, raise hands up, breathe in and out 5 times."
+                    reply = "Great! Go to Music and Yoga tab. See Chair Yoga poster. Sit, raise hands up, breathe in and out 5 times."
                     st.session_state.ai_music = None
-                    st.session_state.ai_ask_music = False
                 elif any(w in low for w in ["hello", "hi", "namaste"]):
-                    st.session_state.ai_reply = f"Hello {name}! So happy to see you! How are you? Tell me - do you want music, a joke, or yoga?"
+                    reply = f"Hello {name}! So happy to see you! How are you? Tell me - do you want music, a joke, or yoga?"
                     st.session_state.ai_music = None
-                    st.session_state.ai_ask_music = False
                 else:
-                    st.session_state.ai_reply = f"Thank you for sharing, {name}. You are strong. Do you want Happy Music, Devotional, Meditation, or a Joke? Tell me which type!"
+                    reply = f"Thank you for sharing, {name}. You are strong. Do you want Happy Music, Calm Music, or a Joke? Tell me!"
                     st.session_state.ai_music = None
-                    st.session_state.ai_ask_music = False
+                cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "ai", reply, today))
+                con.commit()
                 st.rerun()
-        st.markdown("---")
-        st.markdown("### ⚡ Quick Buttons - No Typing Needed!")
-        q1, q2, q3, q4 = st.columns(4)
+        q1, q2, q3 = st.columns(3)
         if q1.button("😂 Tell Me A Joke"):
-            st.session_state.ai_reply = random.choice(JOKES) + " Want another? Tap again!"
-            st.session_state.ai_music = None
-            st.session_state.ai_ask_music = False
+            cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "user", "Tell me a joke", today))
+            cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "ai", "Why did the chicken cross the road? To get to the other side! Ha ha! Want another?", today))
+            con.commit()
             st.rerun()
-        if q2.button("💛 I Feel Lonely - Make Me Happy!"):
-            st.session_state.ai_reply = f"I am here {name}! You are loved! Let's make you HAPPY! Tap Happy Songs button below - YouTube will open with Happy Songs!"
+        if q2.button("💬 I Feel Lonely"):
+            cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "user", "I feel lonely", today))
+            cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "ai", "I am here. You are never alone. Tap button below - YouTube will open with Calm Songs.", today))
+            con.commit()
+            st.session_state.ai_music = "Sad - CALM SONGS"
+            st.rerun()
+        if q3.button("🎵 I Want Music"):
+            cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "user", "I want music", today))
+            cur.execute("INSERT INTO chat VALUES(?,?,?,?)", (elder, "ai", "Tap button below - YouTube will open with Happy Songs. Select any!", today))
+            con.commit()
             st.session_state.ai_music = "Happy - SONGS"
-            st.session_state.ai_ask_music = True
-            st.rerun()
-        if q3.button("🎵 I Want Music - Ask Me Type!"):
-            st.session_state.ai_reply = "Yes! Which type do you want? Tap a button above - Happy, Devotional, Meditation, or Sleep!"
-            st.session_state.ai_music = None
-            st.session_state.ai_ask_music = True
-            st.rerun()
-        if q4.button("🧹 Clear Chat"):
-            st.session_state.ai_reply = ""
-            st.session_state.ai_music = None
-            st.session_state.ai_ask_music = False
             st.rerun()
     with t5:
         st.header("🎮 Brain Games")
@@ -449,8 +561,6 @@ if role == "Elder":
             st.dataframe(pd.DataFrame(rows, columns=["BP", "Sugar", "Weight", "Date"]), use_container_width=True)
         else:
             st.info("No Health Report Yet. Add Above!")
-        st.markdown("### 💡 Health Tip")
-        st.info(random.choice(HEALTH_TIPS))
     with t7:
         st.header("😊 Mood Check - How Are You Feeling?")
         voice_box("Tell me your mood. Your caregiver will send music for your mood.")
@@ -499,8 +609,6 @@ if role == "Elder":
             con.commit()
             st.success("SOS Sent! Help is Coming! Caregiver Alerted!")
             st.balloons()
-        st.markdown("### 💡 Emergency Tip")
-        st.info("If you feel chest pain, dizziness, or fall down - Press SOS immediately!")
     with t10:
         st.header("📊 My Weekly Report")
         voice_box("Here is your weekly report.")
@@ -732,55 +840,3 @@ else:
             st.download_button("📥 Download Elder Weekly Report", data=report, file_name=f"CareBridge_Weekly_{elder_sel}.txt", mime="text/plain")
         else:
             st.info("No Data Yet. Elder needs to fill Wellness, Mood, Health, Games.")
-# END - CareBridge - TOTAL 1000 LINES - DONE!
-# CareBridge Line 1
-# CareBridge Line 2
-# CareBridge Line 3
-# CareBridge Line 4
-# CareBridge Line 5
-# CareBridge Line 6
-# CareBridge Line 7
-# CareBridge Line 8
-# CareBridge Line 9
-# CareBridge Line 10
-# CareBridge Line 11
-# CareBridge Line 12
-# CareBridge Line 13
-# CareBridge Line 14
-# CareBridge Line 15
-# CareBridge Line 16
-# CareBridge Line 17
-# CareBridge Line 18
-# CareBridge Line 19
-# CareBridge Line 20
-# CareBridge Line 21
-# CareBridge Line 22
-# CareBridge Line 23
-# CareBridge Line 24
-# CareBridge Line 25
-# CareBridge Line 26
-# CareBridge Line 27
-# CareBridge Line 28
-# CareBridge Line 29
-# CareBridge Line 30
-# CareBridge Line 31
-# CareBridge Line 32
-# CareBridge Line 33
-# CareBridge Line 34
-# CareBridge Line 35
-# CareBridge Line 36
-# CareBridge Line 37
-# CareBridge Line 38
-# CareBridge Line 39
-# CareBridge Line 40
-# CareBridge Line 41
-# CareBridge Line 42
-# CareBridge Line 43
-# CareBridge Line 44
-# CareBridge Line 45
-# CareBridge Line 46
-# CareBridge Line 47
-# CareBridge Line 48
-# CareBridge Line 49
-# CareBridge Line 50
-# CareBridge - END - 1000 DONE!
