@@ -1,3 +1,2 @@
-streamlit
-pandas
-gtts
+pip install flask
+python app.py
