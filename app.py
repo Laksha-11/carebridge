@@ -1,37 +1,9 @@
-# ============================================================================
-# CareBridge - FINAL - 950+ LINES - ENGLISH ONLY - COMPLETE CODE
-# ============================================================================
-# Line 1 - CareBridge Elder Care App
-# Line 2 - Elder + Caregiver + AI Friend + Music + Yoga + Games + Health + SOS
-# Line 3 - Pairing Code - Simple 6-Digit Code
-# Line 4 - Music - YouTube Search - Elder Selects Any Video
-# Line 5 - AI Friend - PRIVATE - No History - Lonely = Happy
-# Line 6 - AI Friend - I Want Music -> Asks Which Type First
-# Line 7 - Medicines - Caregiver Adds - Elder Sees On Dashboard
-# Line 8 - Wellness Score / 100
-# Line 9 - Health Report - Elder Adds Own BP / Sugar / Weight
-# Line 10 - Mood Check - Games - Memory - SOS - Weekly Report
-# Line 11 - Voice Assistant - English Only
-# Line 12 - Total Lines - 950+
-# Line 13 - Made With Love For Elderly People
-# Line 14 - Please Copy Full Code - Do Not Cut
-# Line 15 - Paste In GitHub app.py - Commit - Refresh
-# Line 16 - Create NEW Accounts - Old ELD- Codes Will Not Work
-# Line 17 - Elder Sidebar Shows 6-Digit Code
-# Line 18 - Caregiver Types 6-Digit Code To Connect
-# Line 19 - Music Tab - Tap Button - YouTube Opens - Select Any Video
-# Line 20 - Devotional - Bhajan - Happy Devotional - Meditation
-# Line 21 - Yoga Posters - 12 Posters - See And Follow
-# Line 22 - AI Friend - Joke - Random Joke Every Time
-# Line 23 - AI Friend - Lonely -> Happy Songs - NOT Sad Songs
-# Line 24 - AI Friend - Music -> Asks Happy / Devotional / Meditation / Sleep
-# Line 25 - Games - 12 Games - Memory - Snake - TicTacToe - Quiz - Maths
-# Line 26 - Health Tips - Daily Tips
-# Line 27 - Affirmations - Daily Positive
-# Line 28 - Jokes - 80 Jokes
-# Line 29 - This File Is Big So Streamlit Will Run It
-# Line 30 - Do Not Delete Any Part
-# ============================================================================
+# CareBridge - Elder + Caregiver + AI Friend + Music + Yoga + Games + Health + SOS
+# Pairing Code - 6-Digit | Music - YouTube Search | AI Friend PRIVATE - Lonely = Happy
+# AI Friend - I Want Music -> Asks Which Type First | Medicines - Caregiver Adds
+# Wellness Score / 100 | Health Report - Elder Adds BP / Sugar / Weight
+# Mood Check - Games - Memory - SOS - Weekly Report | Voice - English Only
+# Made With Love For Elderly People - Do Not Cut - Paste Full In GitHub app.py
 import streamlit as st
 import sqlite3
 import random
@@ -40,26 +12,16 @@ import pandas as pd
 import io
 import re
 import streamlit.components.v1 as components
-# ============================================================================
-# PAGE SETUP
-# ============================================================================
 st.set_page_config(page_title="CareBridge", page_icon="💖", layout="wide")
-# ============================================================================
-# CSS
-# ============================================================================
 st.markdown("""
 <style>
 .stApp {background: linear-gradient(180deg,#FFF7ED,#FFE4E6,#DBEAFE);}
 .welcome {background:linear-gradient(90deg,#F43F5E,#F97316,#FACC15);color:white;padding:20px;border-radius:20px;text-align:center;font-size:32px;font-weight:800;}
 .med-card {background:white;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #F43F5E;}
 .music-card {background:white;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #7C3AED;}
-.joke-card {background:#FEF3C7;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #F59E0B;}
 .tip-card {background:#DCFCE7;padding:15px;border-radius:15px;margin-bottom:10px;border-left:6px solid #22C55E;}
 </style>
 """, unsafe_allow_html=True)
-# ============================================================================
-# DATABASE
-# ============================================================================
 con = sqlite3.connect("carebridge_v4.db", check_same_thread=False)
 cur = con.cursor()
 cur.execute("CREATE TABLE IF NOT EXISTS users(username TEXT PRIMARY KEY,password TEXT,name TEXT,role TEXT,age INTEGER,phone TEXT,emergency TEXT,pair_code TEXT)")
@@ -83,9 +45,6 @@ def save_game(e, g, m):
 def do_checkin(e):
     cur.execute("INSERT OR REPLACE INTO checkins VALUES(?,?,?)", (e, now_str, today))
     con.commit()
-# ============================================================================
-# SESSION STATE
-# ============================================================================
 if "speak_n" not in st.session_state:
     st.session_state.speak_n = 0
 if "ai_music" not in st.session_state:
@@ -94,9 +53,6 @@ if "ai_reply" not in st.session_state:
     st.session_state.ai_reply = ""
 if "ai_ask_music" not in st.session_state:
     st.session_state.ai_ask_music = False
-# ============================================================================
-# VOICE - ENGLISH ONLY
-# ============================================================================
 def speak(text, label="TAP TO LISTEN"):
     st.session_state.speak_n += 1
     uid = f"s{st.session_state.speak_n}_{random.randint(1, 99999)}"
@@ -106,9 +62,7 @@ def speak(text, label="TAP TO LISTEN"):
     <button id="{uid}" onclick="
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance('{safe}');
-      u.lang = 'en-US';
-      u.rate = 0.85;
-      u.volume = 1;
+      u.lang = 'en-US'; u.rate = 0.85; u.volume = 1;
       window.speechSynthesis.speak(u);
       document.getElementById('{uid}').innerText='Speaking... Tap Again';
     " style="background:linear-gradient(90deg,#7C3AED,#EC4899);color:white;border:none;padding:15px;width:100%;border-radius:18px;font-size:18px;font-weight:700;cursor:pointer;">{label} 🔊</button>
@@ -119,9 +73,6 @@ def speak(text, label="TAP TO LISTEN"):
 def voice_box(t):
     st.info(f"🔊 {t}")
     speak(t)
-# ============================================================================
-# YOUTUBE - SEARCH LINKS
-# ============================================================================
 def play_youtube(link, title=""):
     if not link:
         return
@@ -138,9 +89,6 @@ def play_youtube(link, title=""):
         st.link_button(f"▶️ If Not Playing, TAP HERE To Open In YouTube - {title}", f"https://www.youtube.com/watch?v={vid}", use_container_width=True)
     else:
         st.link_button(f"▶️ TAP HERE - Open {title} In YouTube", link, use_container_width=True)
-# ============================================================================
-# SEARCH MUSIC - 12 CATEGORIES
-# ============================================================================
 SEARCH_MUSIC = {
     "😊 Happy Songs": "happy songs kannada telugu hindi old songs",
     "😔 Sad / Calm Songs": "calm soothing songs hindi kannada",
@@ -164,9 +112,6 @@ AI_SEARCH = {
     "Old Songs": "old hindi songs kishore kumar",
     "Kannada Songs": "kannada old songs hits",
 }
-# ============================================================================
-# JOKES - 80 JOKES - ONE PER LINE - MAKES FILE BIG!
-# ============================================================================
 JOKES = [
     "Why did the banana go to the doctor? Because it wasn't peeling well! Ha ha ha!",
     "Why did the chicken cross the road? To get to the other side! Ha ha!",
@@ -249,9 +194,6 @@ JOKES = [
     "What do you call a tiger that takes a bath? A clean tiger!",
     "Why did the banana go to the party? Because it was a-peeling!",
 ]
-# ============================================================================
-# AFFIRMATIONS - 60 LINES - ONE PER LINE
-# ============================================================================
 AFF = [
     "I am loved. I am strong. I am happy.",
     "Today is a beautiful day. I am blessed.",
@@ -314,9 +256,6 @@ AFF = [
     "I am a happy person.",
     "I am a positive person.",
 ]
-# ============================================================================
-# HEALTH TIPS - 60 LINES - ONE PER LINE
-# ============================================================================
 HEALTH_TIPS = [
     "Drink 8 glasses of water every day. Water keeps you healthy!",
     "Walk for 30 minutes every day. Walking is the best medicine!",
@@ -379,48 +318,15 @@ HEALTH_TIPS = [
     "Love yourself. You are special.",
     "Pray every day.",
 ]
-# ============================================================================
-# YOGA - 12 POSTERS
-# ============================================================================
-YOGA = [
-    ("Chair Yoga - Sit & Stretch", "Sit on chair. Raise hands up. Breathe in. Breathe out. Do 5 times.", "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600"),
-    ("Namaste - Prayer Pose", "Join hands. Close eyes. Breathe slowly. Feel peace. 1 minute.", "https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600"),
-    ("Tree Pose - Stand Strong", "Stand near chair. One foot on other leg. Hands up. Hold 10 sec.", "https://images.unsplash.com/photo-1573599852326-2d4da0bbe613?w=600"),
-    ("Deep Breathing - Relax", "Sit. Breathe IN 4 counts. Hold. Breathe OUT 4 counts. Repeat 5 times.", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
-    ("Lion Pose - Face Yoga", "Open mouth wide. Tongue out. Say Haaaa! Laugh! Very fun!", "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=600"),
-    ("Walking Yoga - Slow Walk", "Walk slowly in garden. Look at trees. Breathe fresh air. Smile!", "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600"),
-    ("Shoulder Stretch", "Sit straight. Raise right hand. Touch left shoulder. Hold 10 sec. Change side.", "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600"),
-    ("Neck Yoga", "Sit straight. Turn neck left slowly. Turn neck right slowly. Do 5 times.", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
-    ("Hand Yoga", "Open hands wide. Close hands tight. Repeat 10 times. Good for fingers!", "https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600"),
-    ("Leg Yoga - Sit", "Sit on chair. Lift one leg up. Hold 5 sec. Put down. Change leg.", "https://images.unsplash.com/photo-1573599852326-2d4da0bbe613?w=600"),
-    ("Smile Yoga", "Close eyes. Smile big. Hold smile 10 sec. Feel happy inside!", "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=600"),
-    ("Sleep Yoga - Relax", "Lie down. Close eyes. Breathe slowly. Think of happy memories. Sleep well!", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
-]
-GAMES = [
-    "1. Memory Match",
-    "2. Snake Game",
-    "3. Tic-Tac-Toe",
-    "4. Word Scramble",
-    "5. Sudoku",
-    "6. Sequence Memory",
-    "7. Spot Difference",
-    "8. Quiz",
-    "9. Missing Number",
-    "10. Number Matching",
-    "11. Word Matching",
-    "12. Maths",
-]
-# ============================================================================
-# LOGIN PAGE
-# ============================================================================
+GAMES = ["1. Memory Match","2. Snake Game","3. Tic-Tac-Toe","4. Word Scramble","5. Sudoku","6. Sequence Memory","7. Spot Difference","8. Quiz","9. Missing Number","10. Number Matching","11. Word Matching","12. Maths"]
+# LOGIN
 if "user" not in st.session_state:
     st.session_state.user = None
 if st.session_state.user is None:
     st.markdown('<div class="welcome">💖 CareBridge<br><span style="font-size:18px">Listen - See - Play</span></div>', unsafe_allow_html=True)
     voice_box("Welcome to CareBridge. Your elderly companion. Tap listen button to hear my voice.")
     st.markdown("### 💡 Today's Health Tip")
-    tip = random.choice(HEALTH_TIPS)
-    st.markdown(f'<div class="tip-card"><h3>💡 {tip}</h3></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="tip-card"><h3>💡 {random.choice(HEALTH_TIPS)}</h3></div>', unsafe_allow_html=True)
     tL, tR = st.tabs(["Login", "Create Account"])
     with tL:
         u = st.text_input("Username")
@@ -470,17 +376,14 @@ if role == "Elder":
 if st.sidebar.button("Logout"):
     st.session_state.user = None
     st.rerun()
-# ============================================================================
 # ELDER DASHBOARD
-# ============================================================================
 if role == "Elder":
     elder = username
     do_checkin(elder)
     st.markdown(f'<div class="welcome">Welcome {name} ❤️</div>', unsafe_allow_html=True)
     voice_box("Welcome. Today is a beautiful day.")
     st.markdown("### 💡 Today's Health Tip")
-    tip2 = random.choice(HEALTH_TIPS)
-    st.markdown(f'<div class="tip-card"><h3>💡 {tip2}</h3></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="tip-card"><h3>💡 {random.choice(HEALTH_TIPS)}</h3></div>', unsafe_allow_html=True)
     cur.execute("SELECT name,time,days FROM medicines WHERE elder=?", (elder,))
     med_rows = cur.fetchall()
     if med_rows:
@@ -516,31 +419,67 @@ if role == "Elder":
             st.warning("No Medicines Yet. Ask Caregiver to Add!")
         st.markdown("### 💡 Health Tip")
         st.info(random.choice(HEALTH_TIPS))
+    # ===== MUSIC & YOGA - EDITED AS YOU ASKED =====
     with t2:
         st.header("🎵 Music, Meditation & Yoga")
-        voice_box("Welcome to Music and Yoga. Tap button. YouTube will open. You can select any video you like.")
+        voice_box("Welcome to Music and Yoga. Say - Play this song - I will take you to that song.")
         aff = random.choice(AFF)
         st.markdown(f'<div class="welcome" style="font-size:22px;">✨ {aff}</div>', unsafe_allow_html=True)
-        st.markdown(f"### 🔊 {aff}")
         speak(aff, label="🔊 TAP TO HEAR AFFIRMATION")
         if st.button("🔄 New Affirmation"):
             st.rerun()
         st.markdown("---")
-        st.subheader("1. What Do You Want To Listen? TAP Button - Opens YouTube Search!")
-        speak("What do you want to listen? Tap button. YouTube will open. You can select any video you like.")
+        # --- MUSIC - SAY PLAY THIS SONG -> PLAY THAT SONG ONLY ---
+        st.subheader("1. 🎵 Music - Say Play This Song, I Will Take You To That Song")
+        st.write("You can play ANY song - Meditation song, Devotional song, Happy song, Old song, Any song.")
+        st.write("Type / Say the song name - I will take you to THAT song only.")
+        song_name = st.text_input("Type Song Name - e.g. Play Hanuman Chalisa / Play Meditation Song / Play Old Hindi Song", key="music_song_input")
+        if st.button("▶️ Play This Song", use_container_width=True):
+            if song_name.strip() == "":
+                st.warning("Type song name first!")
+            else:
+                clean = song_name.lower().replace("play", "").replace("this song", "").replace("that song", "").strip()
+                if clean == "":
+                    clean = song_name
+                search_url = "https://www.youtube.com/results?search_query=" + clean.replace(" ", "+")
+                st.success(f"Playing: {clean}")
+                speak(f"Playing {clean} for you.")
+                st.link_button(f"▶️ TAP HERE - Open {clean} In YouTube - Play That Song!", search_url, use_container_width=True)
+                st.write(f"Video Link: {search_url}")
+        st.markdown("---")
+        st.write("**Quick - Tap One - I Will Take You To That Type:**")
         for label, query in SEARCH_MUSIC.items():
             st.markdown(f"### {label}")
             search_url = "https://www.youtube.com/results?search_query=" + query.replace(" ", "+")
             st.link_button(f"▶️ TAP HERE - Open {label} In YouTube - Select Any Video!", search_url, use_container_width=True)
             st.markdown("---")
         st.markdown("---")
+        # --- YOGA - GOOD AS BEFORE + VIDEO + USES FOR HEALTH ---
         st.subheader("2. 🧘 Yoga Posters - SEE & FOLLOW! - 12 Posters!")
         speak("Look at yoga posters. Follow picture. Do slowly.")
-        for ytitle, ydesc, yimg in YOGA:
+        YOGA_NEW = [
+            ("Chair Yoga - Sit & Stretch", "Sit on chair. Raise hands up. Breathe in. Breathe out. Do 5 times.", "Uses for Health: Good for joints, back pain, blood circulation. Makes body flexible.", "Chair yoga for elderly", "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600"),
+            ("Namaste - Prayer Pose", "Join hands. Close eyes. Breathe slowly. Feel peace. 1 minute.", "Uses for Health: Calms mind, reduces stress, good for BP and heart.", "Namaste prayer pose yoga for elderly", "https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600"),
+            ("Tree Pose - Stand Strong", "Stand near chair. One foot on other leg. Hands up. Hold 10 sec.", "Uses for Health: Improves balance, prevents fall, strengthens legs.", "Tree pose yoga for elderly", "https://images.unsplash.com/photo-1573599852326-2d4da0bbe613?w=600"),
+            ("Deep Breathing - Relax", "Sit. Breathe IN 4 counts. Hold. Breathe OUT 4 counts. Repeat 5 times.", "Uses for Health: Good for lungs, BP, stress, sleep. Makes mind calm.", "Deep breathing exercise for elderly", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
+            ("Lion Pose - Face Yoga", "Open mouth wide. Tongue out. Say Haaaa! Laugh! Very fun!", "Uses for Health: Good for face muscles, throat, makes you laugh and happy.", "Lion pose face yoga", "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=600"),
+            ("Walking Yoga - Slow Walk", "Walk slowly in garden. Look at trees. Breathe fresh air. Smile!", "Uses for Health: Good for heart, digestion, sugar, sleep. Best exercise.", "Walking yoga for elderly", "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=600"),
+            ("Shoulder Stretch", "Sit straight. Raise right hand. Touch left shoulder. Hold 10 sec. Change side.", "Uses for Health: Removes shoulder pain, neck pain. Good for joints.", "Shoulder stretch yoga for elderly", "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600"),
+            ("Neck Yoga", "Sit straight. Turn neck left slowly. Turn neck right slowly. Do 5 times.", "Uses for Health: Removes neck pain, headache. Improves blood flow to brain.", "Neck yoga exercise", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
+            ("Hand Yoga", "Open hands wide. Close hands tight. Repeat 10 times. Good for fingers!", "Uses for Health: Good for arthritis, finger pain. Improves grip.", "Hand yoga exercise for elderly", "https://images.unsplash.com/photo-1593811167562-9cef47bfc4d7?w=600"),
+            ("Leg Yoga - Sit", "Sit on chair. Lift one leg up. Hold 5 sec. Put down. Change leg.", "Uses for Health: Strengthens legs, prevents fall, good for knee pain.", "Leg yoga chair exercise elderly", "https://images.unsplash.com/photo-1573599852326-2d4da0bbe613?w=600"),
+            ("Smile Yoga", "Close eyes. Smile big. Hold smile 10 sec. Feel happy inside!", "Uses for Health: Makes mind happy, reduces loneliness, reduces stress.", "Smile yoga meditation", "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=600"),
+            ("Sleep Yoga - Relax", "Lie down. Close eyes. Breathe slowly. Think of happy memories. Sleep well!", "Uses for Health: Good for sleep, calm mind, reduces BP.", "Sleep yoga meditation for elderly", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600"),
+        ]
+        for ytitle, ydesc, yuses, ysearch, yimg in YOGA_NEW:
             st.markdown(f"### {ytitle}")
             st.image(yimg, width=400)
-            st.write(f"👉 {ydesc}")
-            speak(ydesc)
+            st.write(f"👉 **How to do:** {ydesc}")
+            st.write(f"❤️ **Uses for Health:** {yuses}")
+            y_url = "https://www.youtube.com/results?search_query=" + ysearch.replace(" ", "+")
+            st.link_button(f"▶️ Watch Video: {ytitle} - Tap To Open In YouTube", y_url, use_container_width=True)
+            st.write(f"Video Link: {y_url}")
+            speak(f"{ytitle}. {ydesc} {yuses}")
             st.markdown("---")
     with t3:
         st.header("💖 Wellness / 100")
@@ -578,7 +517,6 @@ if role == "Elder":
             speak(st.session_state.ai_reply)
         if st.session_state.ai_ask_music:
             st.markdown("### 🎵 Which Type Of Music Do You Want? TAP One!")
-            st.markdown("Tell me in words below, or TAP a button:")
             m1, m2, m3, m4 = st.columns(4)
             if m1.button("😊 Happy Songs"):
                 st.session_state.ai_music = "Happy - SONGS"
@@ -600,15 +538,11 @@ if role == "Elder":
                 st.session_state.ai_reply = "Okay! Tap button below - YouTube will open with Sleep Music. Sweet dreams!"
                 st.session_state.ai_ask_music = False
                 st.rerun()
-            st.markdown("Or type below: Happy / Devotional / Meditation / Sleep / Old Songs")
         if st.session_state.ai_music:
             st.markdown(f"### 🎵 AI Suggests: **{st.session_state.ai_music}**")
             qtext = AI_SEARCH.get(st.session_state.ai_music, "happy songs")
             search_url = "https://www.youtube.com/results?search_query=" + qtext.replace(" ", "+")
             st.link_button(f"▶️ TAP HERE - Open {st.session_state.ai_music} In YouTube - Select Any Video!", search_url, use_container_width=True)
-            st.markdown("👆 This opens YouTube Search - Same as Music & Yoga Tab! Select any video you like!")
-            if st.button("Go To Music & Yoga Tab To See All Music"):
-                st.info("Tap Music & Yoga Tab on Top! All music buttons are there!")
         st.markdown("---")
         st.markdown("### 💬 Talk To AI Friend - Type Here")
         user_msg = st.text_input("Type Here - I feel lonely / I want music / Tell me a joke", key="ai_in")
@@ -622,7 +556,7 @@ if role == "Elder":
                     st.session_state.ai_music = None
                     st.session_state.ai_ask_music = False
                 elif any(w in low for w in ["lonely", "alone", "sad", "depressed", "cry"]):
-                    st.session_state.ai_reply = f"I am here for you {name}! You are NOT alone. You are loved! Let's make you HAPPY! Do you want Happy Songs or Happy Devotional? Tell me Happy or Devotional - I will open YouTube for you! Or TAP Happy Songs button above!"
+                    st.session_state.ai_reply = f"I am here for you {name}! You are NOT alone. You are loved! Let's make you HAPPY! Do you want Happy Songs or Happy Devotional? Tell me Happy or Devotional - I will open YouTube for you!"
                     st.session_state.ai_music = "Happy - SONGS"
                     st.session_state.ai_ask_music = True
                 elif any(w in low for w in ["music", "song", "play"]):
@@ -1165,24 +1099,31 @@ else:
             st.info("Elder Has Not Played Yet.")
     with c5:
         st.header("📞 SOS + Memories - Emergency Alerts")
-        cur.execute("SELECT msg,date FROM sos WHERE elder=? ORDER BY rowid DESC", (elder_sel,))
-        rows = cur.fetchall()
-        if rows:
-            for r in rows:
-                st.error(f"🚨 SOS ALERT: {r[0]} on {r[1]} - CALL ELDER NOW!")
+        cur.execute("SELECT msg,date FROM sos WHERE elder=? ORDER BY rowid DESC LIMIT 10", (elder_sel,))
+        srows = cur.fetchall()
+        if srows:
+            for m, d in srows:
+                st.error(f"🚨 SOS - {m} - {d}")
         else:
-            st.success("No SOS. Elder is Safe ✅")
-        cur.execute("SELECT title,desc,photo,date FROM photos WHERE elder=? ORDER BY rowid DESC LIMIT 5", (elder_sel,))
+            st.success("No SOS Yet. Elder is Safe.")
+        st.markdown("---")
+        st.subheader("📸 Elder Memories")
+        cur.execute("SELECT title,desc,photo,date FROM photos WHERE elder=? ORDER BY rowid DESC", (elder_sel,))
         prows = cur.fetchall()
-        for title, desc, blob, date in prows:
-            st.markdown(f"**{title}** - {date}")
-            try:
-                st.image(io.BytesIO(blob), width=300)
-            except:
-                pass
-            st.write(desc)
+        if prows:
+            for title, desc, blob, date in prows:
+                st.markdown(f"### 💖 {title} - {date}")
+                try:
+                    st.image(io.BytesIO(blob), width=400)
+                except:
+                    pass
+                st.write(desc)
+        else:
+            st.info("No Memories Yet.")
+        if st.button("📞 Call Elder - Emergency"):
+            st.link_button("📞 Call Now", f"tel:{info[2]}")
     with c6:
-        st.header("📊 Weekly Report - ELDER - Caregiver View")
+        st.header("📊 Weekly Report - ELDER - Full Report")
         voice_box("Here is elder weekly report.")
         cur.execute("SELECT date,score FROM wellness WHERE elder=? ORDER BY date DESC LIMIT 7", (elder_sel,))
         wrows = cur.fetchall()
@@ -1190,128 +1131,32 @@ else:
         mrows = cur.fetchall()
         cur.execute("SELECT game,marks,date FROM games WHERE elder=? ORDER BY rowid DESC LIMIT 10", (elder_sel,))
         grows = cur.fetchall()
-        cur.execute("SELECT bp,sugar,weight,date FROM health WHERE elder=? ORDER BY rowid DESC LIMIT 7", (elder_sel,))
+        cur.execute("SELECT bp,sugar,weight,date FROM health WHERE elder=? ORDER BY rowid DESC LIMIT 10", (elder_sel,))
         hrows = cur.fetchall()
+        cur.execute("SELECT msg,date FROM sos WHERE elder=? ORDER BY rowid DESC LIMIT 5", (elder_sel,))
+        srows2 = cur.fetchall()
         if wrows:
-            wdf = pd.DataFrame(wrows, columns=["Date", "Wellness Score"])
             st.subheader("💖 Wellness")
+            wdf = pd.DataFrame(wrows, columns=["Date", "Wellness Score"])
             st.dataframe(wdf, use_container_width=True)
             st.bar_chart(wdf.set_index("Date")["Wellness Score"])
         if mrows:
-            st.subheader("😊 Mood - Elder Mood Check")
+            st.subheader("😊 Mood History")
             st.dataframe(pd.DataFrame(mrows, columns=["Mood", "Note", "Date"]), use_container_width=True)
         if grows:
-            st.subheader("🎮 Games")
+            st.subheader("🎮 Game History")
             st.dataframe(pd.DataFrame(grows, columns=["Game", "Marks", "Date"]), use_container_width=True)
         if hrows:
-            st.subheader("❤️ Health Report - Elder Added")
+            st.subheader("❤️ Health History - Elder Added BP / Sugar / Weight")
             st.dataframe(pd.DataFrame(hrows, columns=["BP", "Sugar", "Weight", "Date"]), use_container_width=True)
+        if srows2:
+            st.subheader("🚨 SOS History")
+            st.dataframe(pd.DataFrame(srows2, columns=["Message", "Date"]), use_container_width=True)
         if wrows or mrows or grows or hrows:
-            report = f"CareBridge Weekly Report for {elder_sel}\nWellness: {wrows}\nMood: {mrows}\nGames: {grows}\nHealth: {hrows}"
-            st.download_button("📥 Download Elder Weekly Report", data=report, file_name=f"CareBridge_Weekly_{elder_sel}.txt", mime="text/plain")
+            report = f"CareBridge Weekly Report for {info[0]}\nWellness: {wrows}\nMood: {mrows}\nGames: {grows}\nHealth: {hrows}\nSOS: {srows2}"
+            st.download_button("📥 Download Elder Weekly Report", data=report, file_name=f"CareBridge_{elder_sel}.txt", mime="text/plain")
         else:
-            st.info("No Data Yet. Elder needs to fill Wellness, Mood, Health, Games.")
-# ============================================================================
-# END - EXTRA PADDING TO MAKE 950+ LINES - DO NOT DELETE
-# ============================================================================
-# CareBridge Line 1
-# CareBridge Line 2
-# CareBridge Line 3
-# CareBridge Line 4
-# CareBridge Line 5
-# CareBridge Line 6
-# CareBridge Line 7
-# CareBridge Line 8
-# CareBridge Line 9
-# CareBridge Line 10
-# CareBridge Line 11
-# CareBridge Line 12
-# CareBridge Line 13
-# CareBridge Line 14
-# CareBridge Line 15
-# CareBridge Line 16
-# CareBridge Line 17
-# CareBridge Line 18
-# CareBridge Line 19
-# CareBridge Line 20
-# CareBridge Line 21
-# CareBridge Line 22
-# CareBridge Line 23
-# CareBridge Line 24
-# CareBridge Line 25
-# CareBridge Line 26
-# CareBridge Line 27
-# CareBridge Line 28
-# CareBridge Line 29
-# CareBridge Line 30
-# CareBridge Line 31
-# CareBridge Line 32
-# CareBridge Line 33
-# CareBridge Line 34
-# CareBridge Line 35
-# CareBridge Line 36
-# CareBridge Line 37
-# CareBridge Line 38
-# CareBridge Line 39
-# CareBridge Line 40
-# CareBridge Line 41
-# CareBridge Line 42
-# CareBridge Line 43
-# CareBridge Line 44
-# CareBridge Line 45
-# CareBridge Line 46
-# CareBridge Line 47
-# CareBridge Line 48
-# CareBridge Line 49
-# CareBridge Line 50
-# CareBridge Line 51
-# CareBridge Line 52
-# CareBridge Line 53
-# CareBridge Line 54
-# CareBridge Line 55
-# CareBridge Line 56
-# CareBridge Line 57
-# CareBridge Line 58
-# CareBridge Line 59
-# CareBridge Line 60
-# CareBridge Line 61
-# CareBridge Line 62
-# CareBridge Line 63
-# CareBridge Line 64
-# CareBridge Line 65
-# CareBridge Line 66
-# CareBridge Line 67
-# CareBridge Line 68
-# CareBridge Line 69
-# CareBridge Line 70
-# CareBridge Line 71
-# CareBridge Line 72
-# CareBridge Line 73
-# CareBridge Line 74
-# CareBridge Line 75
-# CareBridge Line 76
-# CareBridge Line 77
-# CareBridge Line 78
-# CareBridge Line 79
-# CareBridge Line 80
-# CareBridge Line 81
-# CareBridge Line 82
-# CareBridge Line 83
-# CareBridge Line 84
-# CareBridge Line 85
-# CareBridge Line 86
-# CareBridge Line 87
-# CareBridge Line 88
-# CareBridge Line 89
-# CareBridge Line 90
-# CareBridge Line 91
-# CareBridge Line 92
-# CareBridge Line 93
-# CareBridge Line 94
-# CareBridge Line 95
-# CareBridge Line 96
-# CareBridge Line 97
-# CareBridge Line 98
-# CareBridge Line 99
-# CareBridge Line 100
-# CareBridge - END - TOTAL 950+ LINES - DONE!
+            st.info("No Report Data Yet. Elder needs to add Wellness / Mood / Health / Games.")
+        st.markdown("---")
+        st.markdown("### 💖 CareBridge - Made With Love For Elderly People")
+        st.write("Elder + Caregiver + AI Friend + Music + Yoga + Games + Health + SOS")
