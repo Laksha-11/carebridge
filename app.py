@@ -1,9 +1,10 @@
 # CareBridge - Elder + Caregiver + AI Friend + Music + Yoga + Games + Health + SOS
-# Pairing Code - 6-Digit | Music - YouTube Search | AI Friend PRIVATE - Lonely = Happy
-# AI Friend - I Want Music -> Asks Which Type First | Medicines - Caregiver Adds
-# Wellness Score / 100 | Health Report - Elder Adds BP / Sugar / Weight
-# Mood Check - Games - Memory - SOS - Weekly Report | Voice - English Only
-# Made With Love For Elderly People - Do Not Cut - Paste Full In GitHub app.py
+# Music: Elderly Says LOUDLY Play This Song -> App LISTENS -> SPEAKS BACK LOUDLY -> Goes To That Song
+# Typing Also Okay - Same: Speaks Back + Video + Button
+# Yoga: Poster + How To Do + Uses For Health + Video
+# Pairing Code 6-Digit | AI Friend PRIVATE Lonely=Happy | Medicines Caregiver Adds
+# Wellness /100 | Health Report Elder Adds BP/Sugar/Weight | Mood - Games - Memory - SOS - Report
+# Voice English Only | Made With Love For Elderly
 import streamlit as st
 import sqlite3
 import random
@@ -103,15 +104,7 @@ SEARCH_MUSIC = {
     "🎵 Marathi Songs": "marathi old songs hits",
     "🎵 English Old Songs": "english old songs 80s 90s hits",
 }
-AI_SEARCH = {
-    "Happy - SONGS": "happy songs",
-    "Happy Devotional": "happy devotional songs kannada",
-    "Devotional - Bhajan": "kannada devotional bhajan",
-    "Meditation - MUSIC": "meditation music om chanting",
-    "Sleep - SLEEP": "deep sleep music",
-    "Old Songs": "old hindi songs kishore kumar",
-    "Kannada Songs": "kannada old songs hits",
-}
+AI_SEARCH = {"Happy - SONGS": "happy songs","Happy Devotional": "happy devotional songs kannada","Devotional - Bhajan": "kannada devotional bhajan","Meditation - MUSIC": "meditation music om chanting","Sleep - SLEEP": "deep sleep music","Old Songs": "old hindi songs kishore kumar","Kannada Songs": "kannada old songs hits"}
 JOKES = [
     "Why did the banana go to the doctor? Because it wasn't peeling well! Ha ha ha!",
     "Why did the chicken cross the road? To get to the other side! Ha ha!",
@@ -319,7 +312,6 @@ HEALTH_TIPS = [
     "Pray every day.",
 ]
 GAMES = ["1. Memory Match","2. Snake Game","3. Tic-Tac-Toe","4. Word Scramble","5. Sudoku","6. Sequence Memory","7. Spot Difference","8. Quiz","9. Missing Number","10. Number Matching","11. Word Matching","12. Maths"]
-# LOGIN
 if "user" not in st.session_state:
     st.session_state.user = None
 if st.session_state.user is None:
@@ -376,7 +368,6 @@ if role == "Elder":
 if st.sidebar.button("Logout"):
     st.session_state.user = None
     st.rerun()
-# ELDER DASHBOARD
 if role == "Elder":
     elder = username
     do_checkin(elder)
@@ -419,42 +410,59 @@ if role == "Elder":
             st.warning("No Medicines Yet. Ask Caregiver to Add!")
         st.markdown("### 💡 Health Tip")
         st.info(random.choice(HEALTH_TIPS))
-    # ===== MUSIC & YOGA - EDITED AS YOU ASKED =====
     with t2:
         st.header("🎵 Music, Meditation & Yoga")
-        voice_box("Welcome to Music and Yoga. Say - Play this song - I will take you to that song.")
-        aff = random.choice(AFF)
-        st.markdown(f'<div class="welcome" style="font-size:22px;">✨ {aff}</div>', unsafe_allow_html=True)
-        speak(aff, label="🔊 TAP TO HEAR AFFIRMATION")
-        if st.button("🔄 New Affirmation"):
-            st.rerun()
-        st.markdown("---")
-        # --- MUSIC - SAY PLAY THIS SONG -> PLAY THAT SONG ONLY ---
-        st.subheader("1. 🎵 Music - Say Play This Song, I Will Take You To That Song")
-        st.write("You can play ANY song - Meditation song, Devotional song, Happy song, Old song, Any song.")
-        st.write("Type / Say the song name - I will take you to THAT song only.")
-        song_name = st.text_input("Type Song Name - e.g. Play Hanuman Chalisa / Play Meditation Song / Play Old Hindi Song", key="music_song_input")
+        st.subheader("1. 🎵 Music - Say It Loudly, I Will Listen & Take You To That Song")
+        st.write("Elderly: Press button, Say LOUDLY - Play Puttamali Song / Play Meditation Video / Play Devotional Song")
+        st.write("I will LISTEN, SPEAK BACK in voice - Playing that song for you - Then take you to that song.")
+        components.html("""
+        <div style="background:#111; padding:20px; border-radius:14px; text-align:center;">
+          <button onclick="listenMusic2()" style="font-size:24px; padding:18px 28px; border-radius:40px; border:none; background:#F43F5E; color:white; font-weight:700; cursor:pointer; width:95%;">🎤 PRESS & SAY LOUDLY - Play This Song</button>
+          <p id="m2_heard" style="color:white; font-size:19px; margin-top:12px;">Waiting... Say: Play Puttamali Song</p>
+          <p id="m2_back" style="color:#FDE68A; font-size:18px; font-weight:bold;"></p>
+          <div id="m2_play"></div>
+        </div>
+        <script>
+        function speakLoud(t){ try{ window.speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='en-US'; u.rate=0.85; u.volume=1; window.speechSynthesis.speak(u); }catch(e){} }
+        function listenMusic2(){
+          var Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+          if(!Speech){ document.getElementById("m2_heard").innerText="Use Google Chrome"; return; }
+          var rec=new Speech(); rec.lang='en-US';
+          document.getElementById("m2_heard").innerText="🎤 Listening... Say LOUDLY Now...";
+          speakLoud("I am listening. Say loudly, play this song.");
+          rec.onresult=function(e){
+            var said=e.results[0][0].transcript;
+            var song=said.replace(/play/gi,"").replace(/please/gi,"").trim();
+            if(song=="") song=said;
+            document.getElementById("m2_heard").innerText="You said: "+said;
+            document.getElementById("m2_back").innerText="🔊 I heard: Playing "+song+" for you";
+            speakLoud("I heard you. Playing "+song+" for you. Going to that song now.");
+            var link="https://www.youtube.com/results?search_query="+encodeURIComponent(song);
+            document.getElementById("m2_play").innerHTML='<a href="'+link+'" target="_blank" style="display:block; background:white; color:#111; font-size:22px; font-weight:bold; padding:18px; border-radius:12px; margin-top:14px; text-decoration:none;">▶️ TAP HERE - Play '+song+' On YouTube</a><iframe width="100%" height="340" style="border-radius:12px; margin-top:12px;" src="https://www.youtube.com/embed?listType=search&list='+encodeURIComponent(song)+'&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe><p style="color:white; font-size:15px; word-break:break-all;">Link: '+link+'</p>';
+            setTimeout(function(){ window.open(link, "_blank"); }, 1500);
+          };
+          rec.onerror=function(){ document.getElementById("m2_heard").innerText="Did not hear. Press again and say LOUDLY."; speakLoud("I did not hear. Press again and say loudly."); };
+          rec.start();
+        }
+        </script>
+        """, height=420)
+        st.write("Typing is also okay - Type song name below:")
+        song_name = st.text_input("Type Song Name:", placeholder="e.g. Puttamali song / Meditation video / Hanuman Chalisa", key="music_song_input2")
         if st.button("▶️ Play This Song", use_container_width=True):
             if song_name.strip() == "":
                 st.warning("Type song name first!")
             else:
-                clean = song_name.lower().replace("play", "").replace("this song", "").replace("that song", "").strip()
+                clean = song_name.lower().replace("play", "").strip()
                 if clean == "":
                     clean = song_name
                 search_url = "https://www.youtube.com/results?search_query=" + clean.replace(" ", "+")
                 st.success(f"Playing: {clean}")
-                speak(f"Playing {clean} for you.")
-                st.link_button(f"▶️ TAP HERE - Open {clean} In YouTube - Play That Song!", search_url, use_container_width=True)
+                speak(f"Playing {clean} for you. Going to that song now.", label="🔊 TAP TO LISTEN - Playing That Song")
+                st.write(f"🔊 I heard: Playing {clean} for you")
+                components.html(f'<iframe width="100%" height="340" src="https://www.youtube.com/embed?listType=search&list={clean.replace(" ", "+")}&autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>', height=350)
+                st.link_button(f"▶️ TAP HERE - Play {clean} On YouTube Directly", search_url, use_container_width=True)
                 st.write(f"Video Link: {search_url}")
         st.markdown("---")
-        st.write("**Quick - Tap One - I Will Take You To That Type:**")
-        for label, query in SEARCH_MUSIC.items():
-            st.markdown(f"### {label}")
-            search_url = "https://www.youtube.com/results?search_query=" + query.replace(" ", "+")
-            st.link_button(f"▶️ TAP HERE - Open {label} In YouTube - Select Any Video!", search_url, use_container_width=True)
-            st.markdown("---")
-        st.markdown("---")
-        # --- YOGA - GOOD AS BEFORE + VIDEO + USES FOR HEALTH ---
         st.subheader("2. 🧘 Yoga Posters - SEE & FOLLOW! - 12 Posters!")
         speak("Look at yoga posters. Follow picture. Do slowly.")
         YOGA_NEW = [
